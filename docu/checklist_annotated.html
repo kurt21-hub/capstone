@@ -268,29 +268,29 @@ All 26 role pages' Logout links now route through <code>logout.php</code>.
 
 <h3>3. GitHub repository <span class="status-tag partial">PARTIAL</span></h3>
 <ul>
-  <li><span class="cb done">✓</span><span class="txt">Complete, functional source code for ALL project features, modules, and user roles, including frontend, backend, and integrations, where applicable.<br><small>Status: full PHP/HTML/JS/Three.js source present locally (.git repo exists).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Complete, functional source code for ALL project features, modules, and user roles, including frontend, backend, and integrations, where applicable.<br><small>Status: full PHP/HTML/JS/Three.js source pushed to github.com/kurt21-hub/capstone (commit 8f1775e).</small></span></li>
   <li><span class="cb done">✓</span><span class="txt">Properly organized files and folders.</span></li>
-  <li><span class="cb done">✓</span><span class="txt">Database schema, migrations, or initialization scripts, where applicable.<br><small>Status: database/motomaster_schema.sql + setup_database.php.</small></span></li>
-  <li><span class="cb partial">◐</span><span class="txt">Required dependencies and configuration instructions.<br><small>Status: DB credentials are hardcoded (root / empty password); no setup docs.</small></span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">README.md file.<br><small>Status: no README.md found (only AGENTS.md, CLAUDE.md, KNOWLEDGE.md).</small></span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Repository access granted to the evaluator.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Database schema, migrations, or initialization scripts, where applicable.<br><small>Status: database/motomaster_schema.sql + database/setup_database.php; runtime self-migration in notify_lib.php / auth_tokens.php.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Required dependencies and configuration instructions.<br><small>Status: README.md §Installation &amp; Configuration — prerequisites, DB setup, mail_config.php SMTP, CRON_SECRET, local run steps.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">README.md file.<br><small>Status: README.md committed — features, tech stack, requirements, install/config, security, structure, troubleshooting.</small></span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Repository access granted to the evaluator.<br><small>Status: repo is private by default — make it public or add the evaluator as collaborator before submission.</small></span></li>
 </ul>
 
 <h4>README.md requirements</h4>
 <ul>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Project name and description.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Complete list and descriptions of ALL system features and modules, including project-specific functionalities beyond Section I.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Technologies and frameworks used.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">System requirements.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Installation and configuration instructions.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Database setup instructions, where applicable.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Environment variable configuration guide, where applicable.<br><small>Status: no .env / .env.example; credentials hardcoded in PHP files.</small></span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Instructions for running the system locally.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Hosted system or landing page URL.</span></li>
-  <li><span class="cb todo">&nbsp;</span><span class="txt">Development team members.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Project name and description.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Complete list and descriptions of ALL system features and modules, including project-specific functionalities beyond Section I.<br><small>Status: Features section covers all 6 modules, sims, assessments, notifications, messages, teacher feedback/analytics/reports, admin CRUD/reports/audit/backup/danger-zone, email flows, Google auth.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Technologies and frameworks used.<br><small>Status: Technologies table — PHP/MySQL/HTML/CSS/JS/Three.js/SSE/Gmail SMTP/XAMPP.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">System requirements.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Installation and configuration instructions.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Database setup instructions, where applicable.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Environment variable configuration guide, where applicable.<br><small>Status: README documents config constants (mail_config.php SMTP_*, APP_BASE_URL, CRON_SECRET, $db* credentials). No .env system — PHP constants used instead.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Instructions for running the system locally.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Hosted system or landing page URL.<br><small>Status: placeholder in README — fill in once deployed.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Development team members.<br><small>Status: add names/roles of the capstone team to README before submission.</small></span></li>
 </ul>
 <p class="indent" style="margin-left:26px">Important: Do not expose API keys, database or email credentials, passwords, or other sensitive information. Provide an environment configuration template (e.g., .env.example), where applicable.<br>
-<small>Assessment: credentials are currently hardcoded — should be moved to config/env before publishing.</small></p>
+<small>Assessment: no secrets committed — mail_config.php ships with EMPTY SMTP_USER/SMTP_PASS placeholders; DB creds are local dev defaults (root/empty). Team should rotate any real credentials before going public.</small></p>
 
 <h3>4. System deployment and executable files — Required submission</h3>
 <table>
@@ -626,7 +626,7 @@ All 26 role pages' Logout links now route through <code>logout.php</code>.
 <p>"Deletion actions are themselves audited — even removing a danger-zone log is recorded before it executes."</p>
 </div>
 
-<p class="footer-note">Annotated copy Rev.5 — Sections I.1–I.4 + user manual marked IMPLEMENTED/PARTIAL after live verification (2026-11-29). Remaining gaps: manual screenshots, demo video, GitHub README, hosting, landing-page sections.</p>
+<p class="footer-note">Annotated copy Rev.6 — Sections I.1–I.4 implemented; user manual + GitHub repo documented (2026-11-30). Remaining gaps: manual screenshots, demo video, repo access for evaluator, hosted URL, landing-page sections, team members.</p>
 
 </body>
 </html>
