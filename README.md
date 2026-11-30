@@ -229,4 +229,14 @@ No credentials are committed. To create demo accounts:
 
 ---
 
+## Development Team
+
+| Name | Role |
+|---|---|
+| Jazzine Joy V. Cabuyadao | Project Manager |
+| Albea T. Pallado | Programmer |
+| Kurt Angelo A. Daquigan | System Analyst |
+
+---
+
 *Capstone Project — MotoMaster · Final Submission*
