@@ -1073,7 +1073,7 @@
                 Notifications</li>
         </ul>
         <div class="sidebar-bottom">
-            <a class="nav-item" href="index.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+            <a class="nav-item" href="logout.php"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
     </aside>
 
@@ -1278,6 +1278,14 @@
                         <div class="detail-value" id="d-category">—</div>
                     </div>
                     <div class="detail-item">
+                        <div class="detail-label">Module / Transaction</div>
+                        <div class="detail-value" id="d-module">—</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value" id="d-status">—</div>
+                    </div>
+                    <div class="detail-item">
                         <div class="detail-label">IP Address</div>
                         <div class="detail-value" id="d-ip">—</div>
                     </div>
@@ -1351,12 +1359,14 @@
         const catBg = { auth: '#eff6ff', content: '#f0fdf4', user: '#fdf4ff', system: '#f3f4f6', report: '#eff6ff', assessment: '#fdf4ff', practice: '#ecfeff' };
         const roleIcon = { Admin: 'fa-user', Student: 'fa-graduation-cap', Teacher: 'fa-chalkboard-user', Instructor: 'fa-chalkboard-user' };
 
-        function openDetail(event, user, category, severity, ip, time, desc) {
+        function openDetail(event, user, category, severity, ip, time, desc, module, status) {
             document.getElementById('modalTitle').textContent = event;
             document.getElementById('d-event').textContent = event;
             document.getElementById('d-user').textContent = user;
             document.getElementById('d-category').textContent = category;
             document.getElementById('d-severity').textContent = severity;
+            document.getElementById('d-module').textContent = module || '—';
+            document.getElementById('d-status').textContent = status || '—';
             document.getElementById('d-ip').textContent = ip;
             document.getElementById('d-time').textContent = time;
             document.getElementById('d-desc').textContent = desc;
@@ -1366,7 +1376,7 @@
         function openLogDetail(idx) {
             const l = filteredLogs[idx];
             if (!l) return;
-            openDetail(l.event, l.user || l.email || l.role, l.category_label, sevLabel[l.severity] || l.severity, l.ip, l.ts, l.desc);
+            openDetail(l.event, l.user || l.email || l.role, l.category_label, sevLabel[l.severity] || l.severity, l.ip, l.ts, l.desc, l.module, l.status);
         }
 
         function closeModal() {
@@ -1383,8 +1393,8 @@
 
         function exportLogs() {
             const btn = event.currentTarget;
-            const rows = [['Timestamp', 'Event', 'Detail', 'User', 'Role', 'Category', 'Severity', 'IP']];
-            filteredLogs.forEach(l => rows.push([l.ts, l.event, l.detail, l.user, l.role, l.category_label, l.severity, l.ip]));
+            const rows = [['Timestamp', 'Event', 'Detail', 'User', 'Role', 'Category', 'Module / Transaction', 'Status', 'Severity', 'IP']];
+            filteredLogs.forEach(l => rows.push([l.ts, l.event, l.detail, l.user, l.role, l.category_label, l.module || '', l.status || '', l.severity, l.ip]));
             const csv = rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -1459,6 +1469,7 @@
                                 <div>
                                     <div class="entry-action">${esc(l.event)}</div>
                                     <div class="entry-detail">${esc(l.detail)}</div>
+                                    ${(l.module || l.status) ? `<div class="entry-detail" style="font-size:0.68rem;color:var(--text-secondary);margin-top:2px;">${esc(l.module || '')}${l.module && l.status ? ' · ' : ''}${esc(l.status || '')}</div>` : ''}
                                 </div>
                             </div>
                         </td>

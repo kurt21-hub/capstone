@@ -391,7 +391,7 @@
                         <input type="checkbox" id="showPwd" onchange="togglePwd()" />
                         Show Password
                     </label>
-                    <a href="#">Forgot Password?</a>
+                    <a href="#" onclick="openForgotModal(event)">Forgot Password?</a>
                 </div>
 
                 <button class="sc-btn-login" onclick="adminLogin()">
@@ -427,6 +427,27 @@
         </div>
     </div>
 
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);align-items:center;justify-content:center;z-index:1000;">
+        <div style="background:#fff;border-radius:14px;padding:30px;width:100%;max-width:400px;margin:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+            <div id="fpStepEmail">
+                <h2 style="font-size:1.15rem;color:#1a1a2e;margin-bottom:6px;">Forgot Password?</h2>
+                <p style="font-size:.82rem;color:#6b7280;margin-bottom:14px;">Enter the admin email linked to your account. We'll send a reset link.</p>
+                <div id="fpErrorEmail" style="display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:700;margin-bottom:10px;"></div>
+                <div class="sc-field">
+                    <input type="email" id="fpEmail" placeholder="Admin email" autocomplete="email" />
+                </div>
+                <button class="sc-btn-login" id="fpContinueBtn" onclick="forgotCheckEmail()" style="width:100%;justify-content:center;">Send Reset Link</button>
+                <div style="text-align:center;margin-top:12px;"><a href="#" onclick="closeForgotModal();return false;" style="font-size:.8rem;color:#6b7280;">Back to Sign in</a></div>
+            </div>
+            <div id="fpStepDone" style="display:none;text-align:center;">
+                <h2 style="font-size:1.15rem;color:#1a1a2e;margin-bottom:6px;">Check your email</h2>
+                <p style="font-size:.85rem;color:#6b7280;line-height:1.6;">If an account exists for <strong id="fpEmailEcho" style="color:#1a1a2e;"></strong>, we sent a password reset link. It expires in 1 hour.</p>
+                <button class="sc-btn-login" onclick="closeForgotModal()" style="width:100%;justify-content:center;margin-top:14px;">Back to Sign in</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function togglePwd() {
             const p = document.getElementById('adminPass');
@@ -454,7 +475,14 @@
 
                 if (res.ok && data.success) {
                     errEl.classList.remove('show');
-                    window.location.href = 'admindash.html';
+                    sessionStorage.setItem('motomasterRole', 'Admin');
+                    if (data.redirect === 'changepassword.html') {
+                        window.location.href = 'changepassword.html';
+                    } else if (data.redirect === 'verify_notice.html') {
+                        window.location.href = 'verify_notice.html?role=Admin&email=' + encodeURIComponent(email);
+                    } else {
+                        window.location.href = 'admindash.html';
+                    }
                     return;
                 }
 
@@ -473,8 +501,58 @@
 
         // Allow Enter key to submit
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') adminLogin();
+            if (e.key === 'Enter' && !document.getElementById('forgotModal').classList.contains('active')) adminLogin();
         });
+
+        /* ── Forgot password (emailed reset link) ── */
+        function openForgotModal(e) {
+            if (e) e.preventDefault();
+            document.getElementById('fpStepEmail').style.display = 'block';
+            document.getElementById('fpStepDone').style.display = 'none';
+            document.getElementById('fpErrorEmail').style.display = 'none';
+            document.getElementById('forgotModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('fpEmail').focus(), 100);
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgotModal').style.display = 'none';
+        }
+
+        function fpShowErr(msg) {
+            const el = document.getElementById('fpErrorEmail');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        async function forgotCheckEmail() {
+            const email = document.getElementById('fpEmail').value.trim();
+            document.getElementById('fpErrorEmail').style.display = 'none';
+            if (!email) { fpShowErr('Please enter your email.'); return; }
+
+            const btn = document.getElementById('fpContinueBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+                const res = await fetch('forgot_password.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'request', role: 'Admin', email: email })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    document.getElementById('fpEmailEcho').textContent = email;
+                    document.getElementById('fpStepEmail').style.display = 'none';
+                    document.getElementById('fpStepDone').style.display = 'block';
+                } else {
+                    fpShowErr(data.message || 'Could not process request.');
+                }
+            } catch (err) {
+                fpShowErr('Network or server error.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Reset Link';
+            }
+        }
     </script>
 
 </body>

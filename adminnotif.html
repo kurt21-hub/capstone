@@ -1093,7 +1093,7 @@
             <li class="nav-item active"><i class="fa-regular fa-bell"></i> Notifications</li>
         </ul>
         <div class="sidebar-bottom">
-            <a class="nav-item" href="index.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+            <a class="nav-item" href="logout.php"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
     </aside>
 
@@ -1551,7 +1551,7 @@
                         </div>
                     </div>
                     <div class="notif-actions">
-                        ${isUnread ? '<div class="unread-dot"></div>' : ''}
+                        ${isUnread ? '<div class="unread-dot"></div>' : '<button class="notif-act-btn" title="Mark as unread" onclick="markUnread(event, ' + item.notification_id + ', this)"><i class="fa-solid fa-envelope"></i></button>'}
                         <button class="notif-act-btn del" title="Dismiss" onclick="dismissNotif(event, ${item.notification_id}, this)"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 `;
@@ -1582,6 +1582,40 @@
                 }
             })
             .catch(err => console.error('Error marking as read:', err));
+        }
+
+        function markUnread(e, notifId, btn) {
+            e.stopPropagation();
+            const item = btn ? btn.closest('.notif-item') : document.querySelector(`.notif-item[data-id="${notifId}"]`);
+
+            fetch('admin_data_api.php?action=mark_notification_unread', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ notification_id: notifId })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success) {
+                    if (item) {
+                        item.classList.add('unread');
+                        const actions = item.querySelector('.notif-actions');
+                        if (actions && !actions.querySelector('.unread-dot')) {
+                            const dot = document.createElement('div');
+                            dot.className = 'unread-dot';
+                            actions.insertBefore(dot, actions.firstChild);
+                        }
+                        const oldBtn = actions ? actions.querySelector('.notif-act-btn:not(.del)') : null;
+                        if (oldBtn) oldBtn.remove();
+                    }
+
+                    const found = allNotifs.find(n => n.notification_id === notifId);
+                    if (found) found.is_read = 0;
+
+                    updateUnreadCount(1);
+                    refreshCategoryCounts();
+                }
+            })
+            .catch(err => console.error('Error marking as unread:', err));
         }
 
         function markAllRead() {

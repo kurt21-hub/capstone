@@ -340,13 +340,8 @@
           return;
         }
         if (res.ok && data.success) {
-          if (data.student) {
-            const serialized = JSON.stringify(data.student);
-            sessionStorage.setItem('motomasterStudent', serialized);
-            localStorage.setItem('motomasterStudent', serialized);
-          }
-          showSuccessModal('Your account has been created successfully. Welcome to MotoMaster!', () => {
-            window.location.href = 'feature.html';
+          showSuccessModal('Account created! We sent a verification link to ' + email + '. Click it to activate your account, then sign in.', () => {
+            window.location.href = 'signin.html';
           });
         } else {
           alert(data.message || 'Signup failed');

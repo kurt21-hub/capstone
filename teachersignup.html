@@ -743,7 +743,7 @@
 
                 if (res.ok && data.success) {
                     errEl.classList.remove('show');
-                    showSuccessModal('Your teacher account has been created successfully. Welcome to MotoMaster!', () => {
+                    showSuccessModal('Account created! We sent a verification link to ' + email + '. Click it to activate your account, then sign in.', () => {
                         window.location.href = 'teacherlogin.html';
                     });
                 } else {

@@ -6,7 +6,16 @@
  * while the tab is visible, and immediately when the tab regains focus.
  */
 (function () {
-    var POLL_INTERVAL_MS = 15000; // refresh every 15 seconds
+    // Shared SSE bus: push a refresh the moment the server reports new data.
+    if (!window.__mmSseBusRequested) {
+        window.__mmSseBusRequested = true;
+        var bus = document.createElement('script');
+        bus.src = 'js/sse-bus.js';
+        document.head.appendChild(bus);
+    }
+    window.addEventListener('mm-notification', function () { run(true); });
+
+    var POLL_INTERVAL_MS = 15000; // fallback refresh every 15 seconds
     var MIN_GAP_MS = 3000;        // debounce back-to-back triggers
     var inFlight = false;
     var lastRun = 0;

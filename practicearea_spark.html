@@ -11,7 +11,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap"
         rel="stylesheet" />
-    <script src="js/devtools-guard.js?v=3"></script>
 </head>
 <style>
     *,
@@ -793,7 +792,7 @@
     }
 </style>
 
-<script type="module" src="ThreeScene2.js?v=20261102f"></script>
+<script type="module" src="ThreeScene2.js?v=20261102e"></script>
 
 <body>
 
@@ -989,8 +988,8 @@
                     <div class="sound-toggle-copy">
                         <div class="sound-toggle-label" id="engineSwipeLabel">Engine Swipe</div>
                         <strong id="engineSwipeTitle">Engine sound</strong>
-                        <span id="engineSwipeDesc">Starts ON — switch OFF to service safely.</span>
-                        <span class="sound-state" id="engineSoundState">ON</span>
+                        <span id="engineSwipeDesc">Turn ON to play the engine audio loop.</span>
+                        <span class="sound-state" id="engineSoundState">OFF</span>
                     </div>
                     <label class="sound-switch" for="engineSwipeToggle" aria-label="Engine sound toggle">
                         <input type="checkbox" id="engineSwipeToggle">
@@ -1138,11 +1137,6 @@
     </div>
 
     <script src="js/practice_progress.js"></script>
-    <script>
-        // Flag that a practice simulation is open — an assessment running in
-        // another tab watches this key and finalizes itself immediately.
-        try { localStorage.setItem('motomasterActiveSim', 'practice:' + document.title); } catch (e) {}
-    </script>
     <script>
         const toggleBtn = document.getElementById('toggleBtn');
         const panel = document.querySelector('.panel');
@@ -2662,7 +2656,6 @@
                 __progressLoaded = true;
             } else {
                 console.log('PracticeArea: No saved progress found');
-                __progressLoaded = true;
             }
         }
 
@@ -2707,13 +2700,7 @@
                     });
                     if (plugOut) {
                         window.toggleBattery();
-                        if (state.plug_discarded) {
-                            // Worn plug was thrown out — stays out and is NOT
-                            // relisted; a new plug is installed via the tool.
-                            window.batteryNeedsReplacement = true;
-                        } else {
-                            removedItems.set('battery', { type: 'battery', name: 'Spark Plug', removed: true });
-                        }
+                        removedItems.set('battery', { type: 'battery', name: 'Spark Plug', removed: true });
                     }
                     if (Array.isArray(state.covers)) {
                         state.covers.forEach((cover) => {
@@ -2767,22 +2754,6 @@
             return result;
         }
 
-        // Debounced save — every sim action (removal, refit, instruction
-        // check, step change) persists to the database within ~1.5s so a
-        // refresh always resumes exactly where the user left off.
-        let __progressSaveTimer = null;
-        function scheduleProgressSave() {
-            if (window.__practiceCompleted) return;
-            // Never write before the saved state has been applied — an early
-            // save would overwrite the database with a fresh/default state.
-            if (!__progressLoaded) return;
-            clearTimeout(__progressSaveTimer);
-            __progressSaveTimer = setTimeout(() => {
-                try { saveCurrentProgress('In Progress'); } catch (e) {}
-            }, 1500);
-        }
-        window.scheduleProgressSave = scheduleProgressSave;
-
         async function endSimulationAndSave() {
             try {
                 await saveCurrentProgress('In Progress');
@@ -2813,9 +2784,9 @@
                         if (typeof window.showSequenceWarning === 'function') {
                             window.showSequenceWarning('Restart failed — the attempt could not be reset.');
                         } else {
-                            console.warn('Restart failed — the attempt could not be reset.');
+                            alert('Restart failed — the attempt could not be reset.');
                         }
-                    } catch (e2) { console.warn('Restart failed — the attempt could not be reset.'); }
+                    } catch (e2) { alert('Restart failed — the attempt could not be reset.'); }
                     return;
                 }
                 window.__practiceCompleted = true;
@@ -3353,14 +3324,11 @@
                 if (swipeTitle) swipeTitle.textContent = onInspectStep ? 'Check Spark Plug' : 'Engine sound';
                 if (swipeDesc) swipeDesc.textContent = onInspectStep
                     ? 'Inspect the plug tip — keep or remove it.'
-                    : 'Starts ON — switch OFF to service safely.';
+                    : 'Turn ON to play the engine audio loop.';
                 if (swipeState) swipeState.style.display = onInspectStep ? 'none' : '';
                 if (swipeSwitch) swipeSwitch.style.display = onInspectStep ? 'none' : '';
                 if (checkBtn) checkBtn.style.display = onInspectStep ? 'flex' : 'none';
             } catch (e) {}
-
-            // Persist the step position — every navigation updates the save.
-            try { scheduleProgressSave(); } catch (e) {}
 
             // Update progress
             const pct = Math.round((currentStepIndex / totalSteps) * 100);
@@ -3425,12 +3393,6 @@
             try {
                 if (window.setPlugCoverEnabled) window.setPlugCoverEnabled(currentStepIndex === 2);
             } catch (e) {}
-
-            // The battery body stands in for the plug only while a step
-            // actually services it (remove / inspect / install) — on every
-            // other step the car battery is just set dressing: no hover tip,
-            // no click, no lift-out.
-            window.__batteryBodyEnabled = (currentStepIndex >= 1 && currentStepIndex <= 3);
 
             // Reflect which tools are usable on the current step
             try {
@@ -3576,6 +3538,11 @@
             if (e.detail) showPartHoverTip(e.detail.name || 'Covering part', e.detail.x, e.detail.y);
         });
         window.addEventListener('plugCoverHoverEnd', hidePartHoverTip);
+
+        // Debug: show the clicked mesh name so unnamed parts can be identified
+        window.addEventListener('debugMeshClicked', (e) => {
+            try { showPrepToast('Clicked mesh: ' + (e.detail && e.detail.name)); } catch (err) {}
+        });
 
         // Hover action card for the spark plug — on the inspect step it pops
         // beside the cursor with Keep Plug / Remove Plug options.
@@ -4379,9 +4346,6 @@
         // tip inspection modal while instruction 1 is pending.
         let plugInspectPrompted = false; // suppress re-trigger while pointer stays on the plug
         window.onBatteryHover = function (info, screenX, screenY) {
-            // The battery body is inert outside the plug-service steps — it
-            // only stands in for the plug during remove / inspect / install.
-            if (window.__batteryBodyEnabled === false) return;
             if (!requireInspectionOrWarn()) return;
             // Check if both caps are removed - if not, return silently (no warning on hover)
             if (!areBothCapsRemoved()) {
@@ -4417,7 +4381,6 @@
         // dispatches a 'batteryClicked' DOM event — the click path below opens
         // the right step-gated modal for the plug.
         document.addEventListener('batteryClicked', function (e) {
-            if (window.__batteryBodyEnabled === false) return;
             if (!requireInspectionOrWarn()) return;
             const info = (window.checkBattery && typeof window.checkBattery === 'function') ? window.checkBattery() : (e.detail || null);
             if (!info) return;
@@ -4543,11 +4506,6 @@
         let negativeCapRemoved = false;
         let positiveCapRemoved = false;
         window.batteryNeedsReplacement = true;
-        // This sim reuses the battery mesh only as a state flag for the plug —
-        // the real battery must never lift out or hide (the plug meshes hide
-        // instead via setSparkPlugVisible). Which steps the battery body stays
-        // interactive on is set per-step in updateStepUI.
-        window.__suppressBatteryVisual = true;
 
         // Check if both caps are removed
         function areBothCapsRemoved() {
@@ -4620,16 +4578,6 @@
             // Remove from container
             removedItems.delete(capIndex);
             updateRemovedItemsContainer();
-
-            // Final-check step: refitting the last cap verifies instruction #1.
-            if (currentStepIndex === 4) {
-                const capsStillOut = Array.from(removedItems.keys()).some((k) => typeof k === 'number');
-                if (!capsStillOut) {
-                    try { markInstructionDone(4, 0); } catch (e) {}
-                    try { window.recordSimulationEvent('Ignition coil refitted and electrical connector reconnected successfully.'); } catch (e) {}
-                    showPrepToast('Coil and connector refitted — you can start the engine.');
-                }
-            }
 
             // Step 4 verification: positive = coil refitted + bolt reinstalled;
             // negative = electrical connector reconnected.
@@ -4762,20 +4710,13 @@
 
             // Keep a serializable snapshot for progress saves — removed parts
             // must stay in storage across reloads until clicked to replace.
-            // plug_removed tracks the actual seat state too: a plug discarded
-            // during inspection leaves storage but must still restore as "out".
-            const plugSeatOut = removedItems.has('battery')
-                || (typeof window.checkBattery === 'function' && window.checkBattery() && window.checkBattery().removed);
             window.removedItemsSnapshot = {
                 caps: Array.from(removedItems.keys()).filter((k) => typeof k === 'number'),
-                plug_removed: plugSeatOut,
-                plug_discarded: plugSeatOut && !removedItems.has('battery'),
+                plug_removed: removedItems.has('battery'),
                 covers: Array.from(removedItems.keys())
                     .filter((k) => typeof k === 'string' && k.startsWith('cover_'))
                     .map((k) => removedItems.get(k))
             };
-
-            try { scheduleProgressSave(); } catch (e) {}
 
             // Keep the well consistent with the plug state — the plug meshes
             // hide while the plug is lifted out (stored or discarded) and show
@@ -4788,8 +4729,9 @@
                     if (typeof window.setSparkPlugVisible === 'function') {
                         window.setSparkPlugVisible(!plugRemoved);
                     }
-                    // The real battery stays seated and visible regardless —
-                    // only the plug meshes hide while the plug is out.
+                    if (window.batteryPivot) {
+                        window.batteryPivot.visible = !plugRemoved;
+                    }
                 }
             } catch (e) {}
 
@@ -4903,7 +4845,6 @@
                     }
                 }
             }
-            try { scheduleProgressSave(); } catch (e) {}
         }
         window.markStepInstructionDone = markInstructionDone;
 
@@ -4914,7 +4855,6 @@
             window.stepInstrDone = window.stepInstrDone || {};
             window.stepInstrDone[0] = window.stepInstrDone[0] || [];
             window.stepInstrDone[0][index] = !!checked;
-            try { scheduleProgressSave(); } catch (e) {}
         }
         window.setInspectChecked = setInspectChecked;
 

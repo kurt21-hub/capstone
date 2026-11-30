@@ -10,6 +10,16 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS
     exit;
 }
 
+require_once __DIR__ . '/auth_session.php';
+require_once __DIR__ . '/notify_lib.php';
+require_once __DIR__ . '/auth_tokens.php';
+require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/email_templates.php';
+require_once __DIR__ . '/mail_config.php';
+
+// All admin data actions require an authenticated, unrestricted Admin session.
+motoMasterRequireAdminSession();
+
 $dbHost = '127.0.0.1';
 $dbUser = 'root';
 $dbPass = '';
@@ -406,7 +416,10 @@ switch ($action) {
         $email = isset($input['email']) ? trim($input['email']) : '';
         $contact = isset($input['contact_number']) ? trim($input['contact_number']) : '';
         $specialization = isset($input['specialization']) ? trim($input['specialization']) : 'Automotive Servicing NC II';
-        $password = isset($input['password']) && !empty($input['password']) ? $input['password'] : 'Teacher@123';
+        // Administrator-created accounts always get a secure temporary
+        // password that must be changed on first login (emailed to the user).
+        $tempPassword = mmGenerateTempPassword();
+        $password = $tempPassword;
         $assignedSections = implode(',', mmParseSections($input['classes'] ?? ($input['assigned_sections'] ?? '')));
 
         if (!$first || !$last || !$email) {
@@ -431,16 +444,28 @@ switch ($action) {
         mmEnsureInstructorSections($mysqli);
 
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        $stmtInsert = $mysqli->prepare("INSERT INTO instructors (first_name, last_name, email, password, specialization, contact_number, assigned_sections) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        mmEnsureUserAuthColumns($mysqli, 'instructors');
+        $stmtInsert = $mysqli->prepare("INSERT INTO instructors (first_name, last_name, email, password, specialization, contact_number, assigned_sections, email_verified, must_change_password) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)");
         $stmtInsert->bind_param('sssssss', $first, $last, $email, $hashedPassword, $specialization, $contact, $assignedSections);
-        
+
         if ($stmtInsert->execute()) {
             $newId = $stmtInsert->insert_id;
             $stmtInsert->close();
+
+            // Email the temporary credentials and record the activity.
+            $fullName = trim($first . ' ' . $last);
+            $loginUrl = APP_BASE_URL . '/teacherlogin.html';
+            $t = mmEmailTempPasswordTemplate($fullName, $email, $tempPassword, $loginUrl);
+            $mailResult = mmSendEmail($email, $t['subject'], $t['html'], $t['text']);
+            mmLogActivity($mysqli, $newId, 'Teacher', 'Account Created by Admin', "Admin created teacher account for $fullName ($email); temporary credentials emailed.");
+            mmNotifyAdmins($mysqli, 'system', 'Teacher Account Created', "Admin created account for $fullName ($email).", 'New', 'badge-purple', 'fa-solid fa-chalkboard-user', '#faf5ff', '#9333ea');
+
             echo json_encode([
                 'success' => true,
-                'message' => 'Teacher account successfully registered into database.',
-                'teacher_id' => $newId
+                'message' => 'Teacher account successfully registered. Temporary credentials were emailed to the teacher.',
+                'teacher_id' => $newId,
+                'temporary_password' => $tempPassword,
+                'email_sent' => $mailResult['status'] === 'sent'
             ]);
         } else {
             http_response_code(500);
@@ -478,6 +503,7 @@ switch ($action) {
         
         if ($stmtUpdate->execute()) {
             $stmtUpdate->close();
+            mmLogActivity($mysqli, (int)($_SESSION['admin_id'] ?? 1), 'Admin', 'Teacher Updated', "Admin updated teacher record for $first $last ($email).", 'Accounts', 'Updated');
             echo json_encode(['success' => true, 'message' => 'Teacher record successfully updated.']);
         } else {
             http_response_code(500);
@@ -507,6 +533,7 @@ switch ($action) {
         
         if ($stmtDel->execute()) {
             $stmtDel->close();
+            mmLogActivity($mysqli, (int)($_SESSION['admin_id'] ?? 1), 'Admin', 'Teacher Deleted', "Admin deleted teacher account ID $id.", 'Accounts', 'Deleted');
             echo json_encode(['success' => true, 'message' => 'Teacher account removed from database.']);
         } else {
             http_response_code(500);
@@ -731,7 +758,10 @@ switch ($action) {
         $email = isset($input['email']) ? trim($input['email']) : '';
         $section = isset($input['section']) ? trim($input['section']) : '';
         $section = preg_match('/^[A-Za-z]$/', $section) ? strtoupper($section) : '';
-        $password = isset($input['password']) && !empty($input['password']) ? $input['password'] : 'Student@123';
+        // Administrator-created accounts always get a secure temporary
+        // password that must be changed on first login (emailed to the user).
+        $tempPassword = mmGenerateTempPassword();
+        $password = $tempPassword;
 
         if (!$first || !$last || !$email) {
             http_response_code(400);
@@ -753,7 +783,8 @@ switch ($action) {
         $stmtCheck->close();
 
         $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stmtInsert = $mysqli->prepare("INSERT INTO students (first_name, last_name, email, password, section) VALUES (?, ?, ?, ?, ?)");
+        mmEnsureUserAuthColumns($mysqli, 'students');
+        $stmtInsert = $mysqli->prepare("INSERT INTO students (first_name, last_name, email, password, section, email_verified, must_change_password) VALUES (?, ?, ?, ?, ?, 1, 1)");
         $stmtInsert->bind_param('sssss', $first, $last, $email, $hashed, $section);
 
         if ($stmtInsert->execute()) {
@@ -773,10 +804,20 @@ switch ($action) {
                 $mysqli->query("INSERT IGNORE INTO student_module_progress (student_id, module_key, progress_percent) VALUES ($newId, '$k', 0)");
             }
 
+            // Email the temporary credentials and record the activity.
+            $fullName = trim($first . ' ' . $last);
+            $loginUrl = APP_BASE_URL . '/signin.html';
+            $t = mmEmailTempPasswordTemplate($fullName, $email, $tempPassword, $loginUrl);
+            $mailResult = mmSendEmail($email, $t['subject'], $t['html'], $t['text']);
+            mmLogActivity($mysqli, $newId, 'Student', 'Account Created by Admin', "Admin created student account for $fullName ($email); temporary credentials emailed.");
+            mmNotifyAdmins($mysqli, 'student', 'Student Account Created', "Admin created account for $fullName ($email).", 'New', 'badge-blue', 'fa-solid fa-user-plus', '#eff6ff', '#2563eb');
+
             echo json_encode([
                 'success' => true,
-                'message' => 'Student successfully registered into database.',
-                'student_id' => $newId
+                'message' => 'Student successfully registered. Temporary credentials were emailed to the student.',
+                'student_id' => $newId,
+                'temporary_password' => $tempPassword,
+                'email_sent' => $mailResult['status'] === 'sent'
             ]);
         } else {
             http_response_code(500);
@@ -817,6 +858,7 @@ switch ($action) {
 
         if ($stmtUpd->execute()) {
             $stmtUpd->close();
+            mmLogActivity($mysqli, (int)($_SESSION['admin_id'] ?? 1), 'Admin', 'Student Updated', "Admin updated student record for $first $last ($email).", 'Accounts', 'Updated');
             echo json_encode(['success' => true, 'message' => 'Student record successfully updated in database.']);
         } else {
             http_response_code(500);
@@ -853,6 +895,7 @@ switch ($action) {
 
         if ($stmtDel->execute()) {
             $stmtDel->close();
+            mmLogActivity($mysqli, (int)($_SESSION['admin_id'] ?? 1), 'Admin', 'Student Deleted', "Admin deleted student account ID $id and all related records.", 'Accounts', 'Deleted');
             echo json_encode(['success' => true, 'message' => 'Student account removed from database.']);
         } else {
             http_response_code(500);
@@ -3110,7 +3153,10 @@ switch ($action) {
         $first = trim($input['first_name'] ?? '');
         $last = trim($input['last_name'] ?? '');
         $email = trim($input['email'] ?? '');
-        $password = trim($input['password'] ?? 'Admin123!');
+        // Administrator-created accounts always get a secure temporary
+        // password that must be changed on first login (emailed to the user).
+        $tempPassword = mmGenerateTempPassword();
+        $password = $tempPassword;
         $role = trim($input['role'] ?? 'Moderator');
 
         if (!$first || !$last || !$email) {
@@ -3132,11 +3178,18 @@ switch ($action) {
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $status = 'Active';
-        $ins = $mysqli->prepare("INSERT INTO admin (first_name, last_name, email, password, role, status) VALUES (?, ?, ?, ?, ?, ?)");
+        mmEnsureUserAuthColumns($mysqli, 'admin');
+        $ins = $mysqli->prepare("INSERT INTO admin (first_name, last_name, email, password, role, status, email_verified, must_change_password) VALUES (?, ?, ?, ?, ?, ?, 1, 1)");
         $ins->bind_param("ssssss", $first, $last, $email, $hash, $role, $status);
         if ($ins->execute()) {
             $newAdminId = $ins->insert_id;
             $ins->close();
+
+            // Email the temporary credentials to the new admin.
+            $fullName = trim($first . ' ' . $last);
+            $loginUrl = APP_BASE_URL . '/adminlogin.html';
+            $t = mmEmailTempPasswordTemplate($fullName, $email, $tempPassword, $loginUrl);
+            $mailResult = mmSendEmail($email, $t['subject'], $t['html'], $t['text']);
             $logStmt = $mysqli->prepare("INSERT INTO activity_logs (user_id, user_type, action, details, ip_address, created_at) VALUES (1, 'Admin', 'Admin User Added', ?, ?, NOW())");
             if ($logStmt) {
                 $det = "Created new admin user: $first $last ($email) with role $role";
@@ -3147,7 +3200,9 @@ switch ($action) {
             }
             echo json_encode([
                 'success' => true,
-                'message' => 'Admin user added successfully to motomaster.',
+                'message' => 'Admin user added successfully. Temporary credentials were emailed to the user.',
+                'email_sent' => $mailResult['status'] === 'sent',
+                'temporary_password' => $tempPassword,
                 'admin_user' => [
                     'admin_id' => $newAdminId,
                     'first_name' => $first,
@@ -3430,6 +3485,30 @@ switch ($action) {
         echo json_encode([
             'success' => true,
             'message' => $all ? 'All notifications marked as read.' : 'Notification marked as read.',
+            'unread_count' => $unreadLeft
+        ]);
+        break;
+
+    case 'mark_notification_unread':
+        $input = getRequestInput();
+        $all = !empty($input['all']) || (isset($_GET['all']) && $_GET['all'] == '1');
+        $id = isset($input['notification_id']) ? (int)$input['notification_id'] : (isset($_GET['id']) ? (int)$_GET['id'] : 0);
+
+        if ($all) {
+            $mysqli->query("UPDATE notifications SET is_read = 0 WHERE is_read = 1");
+        } elseif ($id > 0) {
+            $stmt = $mysqli->prepare("UPDATE notifications SET is_read = 0 WHERE notification_id = ?");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+            $stmt->close();
+        }
+
+        $unreadRes = $mysqli->query("SELECT COUNT(*) FROM notifications WHERE is_read = 0");
+        $unreadLeft = $unreadRes ? (int)$unreadRes->fetch_row()[0] : 0;
+
+        echo json_encode([
+            'success' => true,
+            'message' => $all ? 'All notifications marked as unread.' : 'Notification marked as unread.',
             'unread_count' => $unreadLeft
         ]);
         break;
@@ -3856,7 +3935,7 @@ switch ($action) {
     case 'get_activity_logs':
         // Build a merged, real event feed: activity_logs + derived events from other tables
         $entries = [];
-        $push = function ($ts, $event, $detail, $user, $email, $role, $category, $severity, $ip, $desc) use (&$entries) {
+        $push = function ($ts, $event, $detail, $user, $email, $role, $category, $severity, $ip, $desc, $module = '', $status = '') use (&$entries) {
             if (!$ts) return;
             $entries[] = [
                 'ts' => $ts,
@@ -3868,12 +3947,14 @@ switch ($action) {
                 'category' => $category,
                 'severity' => $severity,
                 'ip' => $ip ?: 'localhost',
-                'desc' => $desc
+                'desc' => $desc,
+                'module' => $module,
+                'status' => $status
             ];
         };
 
         // 1) Real activity_logs rows
-        $logRes = $mysqli->query("SELECT log_id, user_id, user_type, action, details, ip_address, created_at FROM activity_logs ORDER BY created_at DESC");
+        $logRes = $mysqli->query("SELECT log_id, user_id, user_type, action, module, status, details, ip_address, created_at FROM activity_logs ORDER BY created_at DESC");
         $adminIds = []; $instIds = []; $stuIds = [];
         if ($r = $mysqli->query("SELECT admin_id, first_name, last_name, email FROM admin")) {
             while ($x = $r->fetch_assoc()) $adminIds[(int)$x['admin_id']] = $x;
@@ -3902,7 +3983,7 @@ switch ($action) {
                 if (strpos($actionLower, 'danger') !== false || strpos($actionLower, 'failed') !== false || strpos($actionLower, 'unauthorized') !== false) $severity = 'critical';
                 elseif (strpos($actionLower, 'delete') !== false || strpos($actionLower, 'clear') !== false || strpos($actionLower, 'reset') !== false) $severity = 'warning';
 
-                $push(strtotime($row['created_at']), $row['action'], $row['details'], $name, $email, $row['user_type'], $category, $severity, $row['ip_address'], $row['details']);
+                $push(strtotime($row['created_at']), $row['action'], $row['details'], $name, $email, $row['user_type'], $category, $severity, $row['ip_address'], $row['details'], (string)($row['module'] ?? ''), (string)($row['status'] ?? ''));
             }
         }
 
@@ -3918,7 +3999,8 @@ switch ($action) {
                 $severity = ($status === 'Completed' && $score >= 75) || $status === 'In Progress' ? 'info' : 'warning';
                 $push(strtotime($row['date_attempted']), 'Practice Session ' . $status,
                     $row['title'] . ' – score ' . round($score) . '%', $name, $row['email'], 'Student', 'practice', $severity, 'localhost',
-                    "Student {$name} recorded a {$status} attempt on the {$row['title']} practice simulation with a score of " . round($score) . "/100.");
+                    "Student {$name} recorded a {$status} attempt on the {$row['title']} practice simulation with a score of " . round($score) . "/100.",
+                    $row['title'], $status);
             }
         }
 
@@ -3933,7 +4015,8 @@ switch ($action) {
                 $severity = $score >= 75 ? 'info' : 'warning';
                 $push(strtotime($row['date_taken']), 'Assessment Submitted',
                     $row['title'] . ' – score ' . round($score) . '%', $name, $row['email'], 'Student', 'assessment', $severity, 'localhost',
-                    "Student {$name} submitted {$row['title']} ({$row['remarks']}) with a score of " . round($score) . "/100.");
+                    "Student {$name} submitted {$row['title']} ({$row['remarks']}) with a score of " . round($score) . "/100.",
+                    $row['title'], 'Submitted');
             }
         }
 
@@ -3943,7 +4026,8 @@ switch ($action) {
                 $name = trim($row['first_name'] . ' ' . $row['last_name']);
                 $push(strtotime($row['created_at']), 'Student Account Created', $name . ' – ' . $row['email'],
                     'Administrator', '', 'Admin', 'user', 'info', 'localhost',
-                    "New student account registered for {$name} ({$row['email']}).");
+                    "New student account registered for {$name} ({$row['email']}).",
+                    'Accounts', 'Created');
             }
         }
 
@@ -3953,7 +4037,8 @@ switch ($action) {
                 $name = trim($row['first_name'] . ' ' . $row['last_name']);
                 $push(strtotime($row['created_at']), 'Teacher Account Created', $name . ' – ' . $row['email'],
                     'Administrator', '', 'Admin', 'user', 'info', 'localhost',
-                    "New teacher account registered for {$name} ({$row['email']}).");
+                    "New teacher account registered for {$name} ({$row['email']}).",
+                    'Accounts', 'Created');
             }
         }
 
@@ -3962,7 +4047,8 @@ switch ($action) {
             while ($row = $r->fetch_assoc()) {
                 $push(strtotime($row['created_at']), 'Notification Sent', $row['title'],
                     'Administrator', '', 'Admin', 'system', 'info', 'localhost',
-                    "An admin notification was broadcast: {$row['title']}.");
+                    "An admin notification was broadcast: {$row['title']}.",
+                    'Notifications', 'Broadcast');
             }
         }
 
@@ -3971,7 +4057,8 @@ switch ($action) {
             while ($row = $r->fetch_assoc()) {
                 $push(strtotime($row['generated_data']), 'Report Generated', $row['report_type'],
                     'Administrator', '', 'Admin', 'report', 'info', 'localhost',
-                    "A {$row['report_type']} report was generated from system data.");
+                    "A {$row['report_type']} report was generated from system data.",
+                    $row['report_type'], 'Generated');
             }
         }
 
@@ -4039,7 +4126,9 @@ switch ($action) {
                 'ip' => $e['ip'],
                 'ts' => date('Y-m-d H:i:s', $e['ts']),
                 'time_label' => mmLogTime(date('Y-m-d H:i:s', $e['ts'])),
-                'desc' => $e['desc']
+                'desc' => $e['desc'],
+                'module' => $e['module'],
+                'status' => $e['status']
             ];
         }
 

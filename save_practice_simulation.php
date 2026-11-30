@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/auth_session.php';
+require_once __DIR__ . '/notify_lib.php';
 
 $dbHost = '127.0.0.1';
 $dbUser = 'root';
@@ -27,6 +28,7 @@ motoMasterStartSession();
 $studentId = null;
 if (isset($_SESSION['role']) && $_SESSION['role'] === 'Student' && !empty($_SESSION['student_id'])) {
     $studentId = (int) $_SESSION['student_id'];
+    mmDenyIfBlocked($mysqli);
     error_log("Got student_id from session: " . $studentId);
 }
 
@@ -130,6 +132,16 @@ if (!$ok) {
     $mysqli->close();
     exit;
 }
+
+mmLogActivity(
+    $mysqli,
+    $studentId,
+    'Student',
+    'Practice Simulation Saved',
+    "Student saved practice simulation \"{$title}\" ({$completionStatus}, score " . round($score) . "%).",
+    $title,
+    $completionStatus
+);
 
 echo json_encode([
     'success' => true,

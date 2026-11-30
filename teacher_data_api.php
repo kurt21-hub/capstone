@@ -9,6 +9,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Teacher') {
     echo json_encode(['success' => false, 'message' => 'Access denied: Teachers only']);
     exit;
 }
+motoMasterEnforceSessionAccess();
 
 $dbHost = '127.0.0.1';
 $dbUser = 'root';

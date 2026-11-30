@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/auth_session.php';
+require_once __DIR__ . '/notify_lib.php';
 
 // Verify teacher session
 motoMasterStartSession();
@@ -9,6 +10,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Teacher' || empty($_SESS
     echo json_encode(['success' => false, 'message' => 'Access denied: Teachers only']);
     exit;
 }
+motoMasterEnforceSessionAccess();
 
 $dbHost = '127.0.0.1';
 $dbUser = 'root';
@@ -191,6 +193,34 @@ if ($action === 'add' && $method === 'POST') {
         $mysqli->close();
         exit;
     }
+
+    // Push a real-time notification to the student's bell inbox and record the activity.
+    $stuRes = $mysqli->query("SELECT first_name, last_name FROM students WHERE student_id = " . (int) $studentId . " LIMIT 1");
+    $studentName = 'Student';
+    if ($stuRes && ($stuRow = $stuRes->fetch_assoc())) {
+        $studentName = trim($stuRow['first_name'] . ' ' . $stuRow['last_name']) ?: 'Student';
+    }
+    mmNotifyUser(
+        $mysqli,
+        'Student',
+        $studentId,
+        $studentName,
+        'Teacher',
+        $teacherId,
+        $teacherName,
+        'New feedback: ' . $moduleTitle,
+        $teacherName . ' left feedback on your ' . $moduleTitle . ' work: ' . $commentText,
+        'feedback'
+    );
+    mmLogActivity(
+        $mysqli,
+        $teacherId,
+        'Teacher',
+        'Feedback Comment Added',
+        $teacherName . ' commented on ' . $workType . ' work "' . $moduleTitle . '" for student ' . $studentName . ' (' . $studentId . ').',
+        $moduleTitle,
+        'Feedback Submitted'
+    );
 
     echo json_encode([
         'success' => true,

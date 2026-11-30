@@ -20,6 +20,7 @@ motoMasterStartSession();
 $studentId = null;
 if (isset($_SESSION['role']) && $_SESSION['role'] === 'Student' && !empty($_SESSION['student_id'])) {
     $studentId = (int) $_SESSION['student_id'];
+    mmDenyIfBlocked($mysqli);
     error_log("Got student_id from session: " . $studentId);
 }
 

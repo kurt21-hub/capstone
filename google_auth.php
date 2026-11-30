@@ -180,6 +180,22 @@ function googleAuthEnsureStudentsTable(mysqli $mysqli): void
     );
     $mysqli->query('ALTER TABLE students MODIFY password VARCHAR(255) NOT NULL');
     motoMasterEnsureProfilePhotoColumn($mysqli, 'students');
+    mmEnsureUserAuthColumns($mysqli, 'students');
+}
+
+/**
+ * Google has already verified the email — mark the account verified and
+ * clear any temp-password flag (a Google sign-in proves identity without
+ * the password, so a forced password change would lock the user out).
+ */
+function googleAuthMarkVerified(mysqli $mysqli, string $table, string $idCol, int $id): void
+{
+    $stmt = $mysqli->prepare("UPDATE `{$table}` SET email_verified = 1, must_change_password = 0 WHERE `{$idCol}` = ?");
+    if ($stmt) {
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $stmt->close();
+    }
 }
 
 function googleAuthStudent(mysqli $mysqli, array $profile, string $section = ''): void
@@ -198,7 +214,7 @@ function googleAuthStudent(mysqli $mysqli, array $profile, string $section = '')
             googleAuthFail('Account not registered. Please sign up first.', 401);
         }
         $hash = googleAuthRandomPasswordHash();
-        $ins = $mysqli->prepare('INSERT INTO students (first_name, last_name, email, password, section) VALUES (?, ?, ?, ?, ?)');
+        $ins = $mysqli->prepare('INSERT INTO students (first_name, last_name, email, password, section, email_verified, must_change_password) VALUES (?, ?, ?, ?, ?, 1, 0)');
         $ins->bind_param('sssss', $profile['first_name'], $profile['last_name'], $email, $hash, $section);
         if (!$ins->execute()) {
             googleAuthFail('Failed to create student account', 500);
@@ -220,6 +236,8 @@ function googleAuthStudent(mysqli $mysqli, array $profile, string $section = '')
         $upd->close();
         $row['section'] = $section;
     }
+
+    googleAuthMarkVerified($mysqli, 'students', 'student_id', (int) $row['student_id']);
 
     session_regenerate_id(true);
     $_SESSION['role'] = 'Student';
@@ -260,6 +278,7 @@ function googleAuthEnsureInstructorsTable(mysqli $mysqli): void
     );
     $mysqli->query('ALTER TABLE instructors MODIFY password VARCHAR(255) NOT NULL');
     motoMasterEnsureProfilePhotoColumn($mysqli, 'instructors');
+    mmEnsureUserAuthColumns($mysqli, 'instructors');
 }
 
 function googleAuthTeacher(mysqli $mysqli, array $profile): void
@@ -279,7 +298,7 @@ function googleAuthTeacher(mysqli $mysqli, array $profile): void
         }
         $hash = googleAuthRandomPasswordHash();
         $blank = '';
-        $ins = $mysqli->prepare('INSERT INTO instructors (first_name, last_name, email, password, specialization, contact_number) VALUES (?, ?, ?, ?, ?, ?)');
+        $ins = $mysqli->prepare('INSERT INTO instructors (first_name, last_name, email, password, specialization, contact_number, email_verified, must_change_password) VALUES (?, ?, ?, ?, ?, ?, 1, 0)');
         $ins->bind_param('ssssss', $profile['first_name'], $profile['last_name'], $email, $hash, $blank, $blank);
         if (!$ins->execute()) {
             googleAuthFail('Failed to create teacher account', 500);
@@ -294,6 +313,8 @@ function googleAuthTeacher(mysqli $mysqli, array $profile): void
         ];
         $ins->close();
     }
+
+    googleAuthMarkVerified($mysqli, 'instructors', 'instructor_id', (int) $row['instructor_id']);
 
     session_regenerate_id(true);
     $_SESSION['role'] = 'Teacher';
@@ -333,6 +354,7 @@ function googleAuthEnsureAdminTable(mysqli $mysqli): void
     );
     $mysqli->query('ALTER TABLE admin MODIFY password VARCHAR(255) NOT NULL');
     motoMasterEnsureProfilePhotoColumn($mysqli, 'admin');
+    mmEnsureUserAuthColumns($mysqli, 'admin');
 }
 
 function googleAuthAdmin(mysqli $mysqli, array $profile): void
@@ -351,7 +373,7 @@ function googleAuthAdmin(mysqli $mysqli, array $profile): void
             googleAuthFail('No admin account exists for this Google email.', 403);
         }
         $hash = googleAuthRandomPasswordHash();
-        $ins = $mysqli->prepare('INSERT INTO admin (first_name, last_name, email, password) VALUES (?, ?, ?, ?)');
+        $ins = $mysqli->prepare('INSERT INTO admin (first_name, last_name, email, password, email_verified, must_change_password) VALUES (?, ?, ?, ?, 1, 0)');
         $ins->bind_param('ssss', $profile['first_name'], $profile['last_name'], $email, $hash);
         if (!$ins->execute()) {
             googleAuthFail('Failed to create admin account', 500);
@@ -364,6 +386,8 @@ function googleAuthAdmin(mysqli $mysqli, array $profile): void
         ];
         $ins->close();
     }
+
+    googleAuthMarkVerified($mysqli, 'admin', 'admin_id', (int) $row['admin_id']);
 
     session_regenerate_id(true);
     $_SESSION['role'] = 'Admin';

@@ -4,6 +4,17 @@
  * unread message count and wires the bell button to the notifications page.
  */
 (function () {
+    // Shared SSE bus: instant badge updates when new messages arrive.
+    if (!window.__mmSseBusRequested) {
+        window.__mmSseBusRequested = true;
+        const s = document.createElement('script');
+        s.src = 'js/sse-bus.js';
+        document.head.appendChild(s);
+    }
+    window.addEventListener('mm-notification', function () {
+        refreshTeacherBadge();
+    });
+
     async function refreshTeacherBadge() {
         const badge = document.querySelector('.notif-badge');
         const btn = document.querySelector('.notif-btn');
@@ -32,5 +43,6 @@
     } else {
         refreshTeacherBadge();
     }
-    setInterval(refreshTeacherBadge, 30000);
+    // Fallback poll in case the SSE stream is unavailable
+    setInterval(refreshTeacherBadge, 60000);
 })();

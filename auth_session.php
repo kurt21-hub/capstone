@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth_tokens.php';
 
 function motoMasterStartSession(): void
 {
@@ -74,6 +76,36 @@ function motoMasterGetCurrentUserContext(): ?array
     return null;
 }
 
+/**
+ * Hard-block accounts that must verify their email or change a temporary
+ * password before using main functionalities. Emits JSON 403 and exits.
+ */
+function motoMasterEnforceSessionAccess(): void
+{
+    $user = motoMasterGetCurrentUserContext();
+    if (!$user) {
+        return;
+    }
+
+    $mysqli = motoMasterGetDbConnection();
+    $reason = mmAccountBlockReason($mysqli, (string) $user['role'], (int) $user['user_id']);
+    $mysqli->close();
+
+    if ($reason === null) {
+        return;
+    }
+
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'code' => $reason,
+        'message' => $reason === 'password_change_required'
+            ? 'You must change your temporary password before continuing.'
+            : 'Please verify your email address before continuing.'
+    ]);
+    exit;
+}
+
 function motoMasterRequireAuthenticatedUser(): array
 {
     $user = motoMasterGetCurrentUserContext();
@@ -81,6 +113,8 @@ function motoMasterRequireAuthenticatedUser(): array
     if (!$user) {
         motoMasterJsonFail('Authentication required', 401);
     }
+
+    motoMasterEnforceSessionAccess();
 
     return $user;
 }
@@ -93,6 +127,8 @@ function motoMasterRequireStudentId(): int
         motoMasterJsonFail('Authentication required', 401);
     }
 
+    motoMasterEnforceSessionAccess();
+
     return (int) $_SESSION['student_id'];
 }
 
@@ -104,6 +140,8 @@ function motoMasterRequireTeacherSession(): array
         motoMasterJsonFail('Authentication required', 401);
     }
 
+    motoMasterEnforceSessionAccess();
+
     return $_SESSION;
 }
 
@@ -114,6 +152,8 @@ function motoMasterRequireAdminSession(): array
     if (empty($_SESSION['role']) || $_SESSION['role'] !== 'Admin') {
         motoMasterJsonFail('Authentication required', 401);
     }
+
+    motoMasterEnforceSessionAccess();
 
     return $_SESSION;
 }

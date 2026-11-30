@@ -2,7 +2,6 @@
 <html lang="en">
 
 <head>
-    <script src="js/teacher-notif-badge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MotoMaster – Reports</title>
@@ -1044,7 +1043,7 @@
                 Settings</li>
         </ul>
         <div class="sidebar-bottom">
-            <a class="nav-item" href="index.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+            <a class="nav-item" href="logout.php"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
         </div>
     </aside>
 
@@ -1910,8 +1909,7 @@
             ).join('');
             const w = window.open('', '_blank');
             if (!w) { alert('Pop-up blocked — please allow pop-ups to export the PDF report.'); return; }
-            w.document.write(`<!DOCTYPE html><html><head>
-    <script src="js/teacher-notif-badge.js"></script><meta charset="utf-8"><title>${escHtml(r.title)}</title>
+            w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHtml(r.title)}</title>
 <style>
 body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:36px;font-size:13px}
 h1{font-size:20px;margin:0 0 4px}

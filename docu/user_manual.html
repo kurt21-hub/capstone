@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MotoMaster — System User Manual</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 22pt; color: #1a1a2e; margin: 0 0 4px; }
+  h2 { font-size: 15pt; color: #1a1a2e; border-bottom: 3px solid #2563eb; padding-bottom: 4px; margin-top: 28px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #2563eb; margin-top: 20px; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; color: #0e7490; margin-top: 14px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 9pt; color: #be123c; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.5pt; page-break-inside: avoid; }
+  th { background: #1a1a2e; color: #fff; text-align: left; padding: 6px 8px; }
+  td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .cover { text-align: center; padding-top: 180px; page-break-after: always; }
+  .cover img { width: 110px; }
+  .cover h1 { font-size: 30pt; margin-top: 18px; }
+  .cover .sub { font-size: 14pt; color: #2563eb; font-weight: 600; margin: 8px 0 30px; }
+  .cover .meta { font-size: 10.5pt; color: #475569; }
+  .toc { page-break-after: always; }
+  .toc h2 { border: none; text-align: center; font-size: 20pt; }
+  .toc ol { font-size: 11.5pt; line-height: 2; }
+  .note { background: #eff6ff; border-left: 4px solid #2563eb; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .warn { background: #fff7ed; border-left: 4px solid #d97706; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .step { margin: 8px 0 8px 10px; }
+  .step b { color: #1a1a2e; }
+  .footer-note { font-size: 8.5pt; color: #64748b; margin-top: 30px; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+  .tag { display: inline-block; background: #dbeafe; color: #1d4ed8; font-size: 8pt; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <img src="../images/finalogo.png" alt="MotoMaster logo" onerror="this.style.display='none'">
+  <h1>MotoMaster</h1>
+  <div class="sub">Web-Based Automotive Repair Simulation &amp; Performance Tracking System</div>
+  <div class="meta">
+    <b>System User Manual</b><br><br>
+    Version 1.0 &nbsp;·&nbsp; Final Submission<br>
+    Capstone Project Documentation<br><br>
+    <i>For Students, Instructors/Teachers, and Administrators</i>
+  </div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="toc">
+<h2>Table of Contents</h2>
+<ol>
+  <li>Introduction</li>
+  <li>System Overview &amp; Access</li>
+  <li>Account Security &amp; Authentication
+    <ol>
+      <li>Registering a new account</li>
+      <li>Email verification (hard requirement)</li>
+      <li>Signing in (all roles, incl. Google)</li>
+      <li>Administrator-created accounts &amp; temporary passwords</li>
+      <li>Forgot / reset password</li>
+      <li>Logout</li>
+    </ol>
+  </li>
+  <li>Student Guide
+    <ol>
+      <li>Dashboard &amp; navigation</li>
+      <li>Learning modules</li>
+      <li>Guides &amp; checklists</li>
+      <li>Practice simulations</li>
+      <li>Assessments</li>
+      <li>Notifications (real-time)</li>
+      <li>Messages</li>
+      <li>Profile &amp; progress</li>
+    </ol>
+  </li>
+  <li>Teacher Guide
+    <ol>
+      <li>Dashboard</li>
+      <li>Students, modules, assessments, practice review</li>
+      <li>Leaving feedback (real-time student notification)</li>
+      <li>Analytics &amp; reports</li>
+      <li>Notifications &amp; settings</li>
+    </ol>
+  </li>
+  <li>Administrator Guide
+    <ol>
+      <li>Dashboard &amp; analytics</li>
+      <li>User management (students / teachers / admins)</li>
+      <li>Modules, assessments &amp; practice configuration</li>
+      <li>Reports</li>
+      <li>Notification center</li>
+      <li>System settings</li>
+      <li>Activity logs &amp; audit trail</li>
+      <li>System backup &amp; restore</li>
+      <li>Danger zone</li>
+    </ol>
+  </li>
+  <li>Troubleshooting &amp; FAQ</li>
+  <li>Appendix — Feature-to-Checklist Mapping</li>
+</ol>
+</div>
+
+<!-- ===================== 1. INTRODUCTION ===================== -->
+<h2>1. Introduction</h2>
+<p><b>MotoMaster</b> is a web-based automotive repair simulation and student performance tracking platform. It provides interactive 3D motorcycle maintenance simulations, step-by-step repair guides, knowledge assessments, and a complete role-based portal for <b>Students</b>, <b>Teachers/Instructors</b>, and <b>Administrators</b>.</p>
+<p>The system runs on a standard LAMP-style stack: PHP backend, MySQL database, HTML/CSS/JavaScript frontend with Three.js 3D interactions, served through Apache (XAMPP for local development). Real-time features are delivered via Server-Sent Events (SSE); transactional email is sent through Gmail SMTP with a local outbox fallback.</p>
+
+<h3>1.1 Purpose of this manual</h3>
+<p>This manual describes how to register, sign in, and use every feature of MotoMaster for each of the three user roles. It also documents the security mechanisms (email verification, temporary passwords, password reset) and the administrative audit tooling.</p>
+
+<h3>1.2 User roles</h3>
+<table>
+  <tr><th>Role</th><th>Portal</th><th>Main responsibilities</th></tr>
+  <tr><td><b>Student</b></td><td>Student Portal</td><td>Complete learning modules, guides and checklists; run practice simulations; take assessments; track progress; receive notifications and teacher feedback.</td></tr>
+  <tr><td><b>Teacher / Instructor</b></td><td>Teacher Portal</td><td>Monitor student progress and submissions; review practice work; leave feedback comments; view analytics and reports.</td></tr>
+  <tr><td><b>Admin</b></td><td>Admin Portal</td><td>Manage all accounts, modules, assessments and practice content; broadcast notifications; review reports and the audit trail; back up and restore the system.</td></tr>
+</table>
+
+<!-- ===================== 2. OVERVIEW ===================== -->
+<h2>2. System Overview &amp; Access</h2>
+<h3>2.1 Minimum requirements</h3>
+<table>
+  <tr><th>Component</th><th>Requirement</th></tr>
+  <tr><td>Client hardware</td><td>Any PC/laptop capable of running a modern browser; 4 GB RAM recommended for smooth 3D simulations.</td></tr>
+  <tr><td>Client software</td><td>Modern web browser — Google Chrome, Microsoft Edge, or Mozilla Firefox (latest versions). JavaScript and cookies must be enabled.</td></tr>
+  <tr><td>Server software</td><td>Apache web server with PHP 8.x, MySQL 8.x / MariaDB. Local development uses XAMPP.</td></tr>
+  <tr><td>Network</td><td>Internet connection required for email delivery (SMTP), Google Sign-In, and CDN-hosted libraries (Three.js, Font Awesome).</td></tr>
+</table>
+
+<h3>2.2 Accessing the system</h3>
+<p>Open a modern web browser (Chrome, Edge, or Firefox recommended) and navigate to the application URL — locally <code>http://localhost/motomaster/</code>, or the hosted deployment URL once published. No installation is required on the client; the system is fully web-based.</p>
+<p>The landing page (<code>index.html</code>) introduces the system and links to the role-specific sign-in pages:</p>
+<table>
+  <tr><th>Portal</th><th>Sign-in page</th><th>Sign-up page</th></tr>
+  <tr><td>Student</td><td><code>signin.html</code></td><td><code>signup.html</code></td></tr>
+  <tr><td>Teacher</td><td><code>teacherlogin.html</code></td><td><code>teachersignup.html</code></td></tr>
+  <tr><td>Admin</td><td><code>adminlogin.html</code></td><td><code>adminsignup.html</code></td></tr>
+</table>
+
+<h3>2.2 Learning content</h3>
+<p>Six motorcycle maintenance topics are covered, each with a learning module page, a step-by-step guide, a checklist, a practice simulation area, and an assessment:</p>
+<table>
+  <tr><th>#</th><th>Module</th><th>Module page</th><th>Practice area</th><th>Assessment</th></tr>
+  <tr><td>1</td><td>Engine Oil Change</td><td><code>enginemodule.html</code></td><td><code>practicearea_engine.html</code></td><td><code>assessmentarea_engine.html</code></td></tr>
+  <tr><td>2</td><td>Air Filter Replacement</td><td><code>airmodule.html</code></td><td><code>practicearea_air.html</code></td><td><code>assessmentarea_air.html</code></td></tr>
+  <tr><td>3</td><td>Fuel Filter Replacement</td><td><code>fuelmodule.html</code></td><td><code>practicearea_fuel.html</code></td><td><code>assessmentarea_fuel.html</code></td></tr>
+  <tr><td>4</td><td>Spark Plug Replacement</td><td><code>sparkmodule.html</code></td><td><code>practicearea_spark.html</code></td><td><code>assessmentarea_spark.html</code></td></tr>
+  <tr><td>5</td><td>Brake Pad Replacement</td><td><code>brakemodule.html</code></td><td><code>practicearea_brake.html</code></td><td><code>assessmentarea_brake.html</code></td></tr>
+  <tr><td>6</td><td>Battery Maintenance</td><td><code>batterymodule.html</code></td><td><code>practicearea_battery.html</code></td><td><code>assessmentarea_battery.html</code> (via battery module)</td></tr>
+</table>
+<p>Each topic also ships printable-style reference pages: <code>*_guide.html</code> (full procedure) and <code>*_checklist.html</code> (verification checklist).</p>
+<div class="note"><b>Note:</b> Practice simulations remain locked until the corresponding learning module is completed, and some areas unlock progressively as steps are finished.</div>
+
+<!-- ===================== 3. AUTH ===================== -->
+<h2>3. Account Security &amp; Authentication</h2>
+
+<h3>3.1 Registering a new account</h3>
+<div class="step"><b>Step 1.</b> On the sign-in page, click <b>Sign up</b> (or open <code>signup.html</code> / <code>teachersignup.html</code> / <code>adminsignup.html</code>).</div>
+<div class="step"><b>Step 2.</b> Fill in the required fields (name, email, password; students also select section, teachers select specialization/sections).</div>
+<div class="step"><b>Step 3.</b> Submit the form. A <b>"Check your email"</b> confirmation appears.</div>
+<div class="step"><b>Step 4.</b> Open the verification email and click the <b>Verify Email</b> button (link expires after 24 hours).</div>
+<div class="step"><b>Step 5.</b> Sign in — full access is granted only after verification.</div>
+
+<h3>3.2 Email verification (hard requirement)</h3>
+<ul>
+  <li>Every self-registered account starts with <code>email_verified = 0</code>.</li>
+  <li>Until verified, the account is <b>hard-blocked</b>: every protected endpoint returns HTTP 403 (<code>email_not_verified</code>), and the portal redirects to <code>verify_notice.html</code>.</li>
+  <li>The notice page shows the registered email and offers a <b>Resend verification email</b> button (<code>resend_verification.php</code>).</li>
+  <li>Verification tokens are 256-bit random values; only their SHA-256 hash is stored, they are single-use, and old tokens are invalidated when a new one is issued.</li>
+  <li>Accounts created through <b>Google Sign-In</b> are treated as already verified (Google has verified the address).</li>
+  <li>Accounts that existed before this feature was enabled were grandfathered as verified.</li>
+</ul>
+
+<h3>3.3 Signing in</h3>
+<div class="step"><b>Step 1.</b> Open your role's sign-in page.</div>
+<div class="step"><b>Step 2.</b> Enter your registered email and password — or choose <b>Continue with Google</b>.</div>
+<div class="step"><b>Step 3.</b> The system checks three gates in order:</div>
+<ul>
+  <li><b>Password change required</b> → redirected to <code>changepassword.html</code> (temporary-password accounts).</li>
+  <li><b>Email not verified</b> → redirected to <code>verify_notice.html</code> with a resend option.</li>
+  <li><b>Verified</b> → redirected to your role dashboard.</li>
+</ul>
+<div class="warn"><b>Security note:</b> failed login attempts are logged to the audit trail and generate throttled admin alerts (maximum one alert per email per hour).</div>
+
+<h3>3.4 Administrator-created accounts &amp; temporary passwords</h3>
+<p>When an admin creates a student, teacher, or admin account from the portal, the system:</p>
+<ul>
+  <li>Generates a cryptographically random temporary password in the format <code>MM-xxxxxxxx</code>.</li>
+  <li>Emails the credentials (username + temporary password + sign-in link) using the branded MotoMaster email template.</li>
+  <li>Sets <code>must_change_password = 1</code>, so the user is redirected to <code>changepassword.html</code> on first login.</li>
+  <li>Blocks all main functionalities until the password is changed (<code>password_change_required</code> 403 responses).</li>
+  <li>Invalidates the temporary password as soon as the change succeeds.</li>
+</ul>
+
+<h3>3.5 Forgot / reset password</h3>
+<div class="step"><b>Step 1.</b> On any sign-in page click <b>Forgot password?</b>.</div>
+<div class="step"><b>Step 2.</b> Enter your registered email and submit.</div>
+<div class="step"><b>Step 3.</b> If the account exists, a branded email contains a single-use reset link valid for <b>1 hour</b>.</div>
+<div class="step"><b>Step 4.</b> Open <code>reset_password.html?token=…&amp;role=…</code>, choose a new password, and confirm.</div>
+<div class="step"><b>Step 5.</b> Sign in with the new password. Reset links cannot be reused.</div>
+
+<h3>3.6 Logout</h3>
+<p>Click <b>Logout</b> in the sidebar of any portal page. This routes through <code>logout.php</code>, which destroys the session server-side, writes a <code>Logout</code> entry to the activity log, and returns you to the landing page.</p>
+
+<!-- ===================== 4. STUDENT ===================== -->
+<h2>4. Student Guide</h2>
+
+<h3>4.1 Dashboard &amp; navigation</h3>
+<p>The student dashboard (<code>modules.html</code> / dashboard widgets) lists the six maintenance modules with progress indicators. The left sidebar provides access to Modules, Practice, Assessments, Messages, Profile, and Logout. The notification bell sits in the top navigation.</p>
+
+<h3>4.2 Learning modules</h3>
+<p>Each module page (<code>*module.html</code>) presents the theory of one maintenance procedure — tools required, safety notes, and the repair steps. Completing a module unlocks its practice simulation and assessment.</p>
+
+<h3>4.3 Guides &amp; checklists</h3>
+<p>For every topic, <code>*_guide.html</code> provides the complete step-by-step procedure and <code>*_checklist.html</code> provides a printable verification list to confirm the repair was done correctly.</p>
+
+<h3>4.4 Practice simulations</h3>
+<p>Each <code>practicearea_*.html</code> page is an interactive 3D simulation (Three.js) where the student performs the repair: selecting tools from the tools area, following ordered steps, and answering embedded checks. On completion the score and status are saved via <code>save_practice_simulation.php</code> and reflected in progress tracking and teacher/admin views.</p>
+<ul>
+  <li>Simulations stay locked until the module is completed.</li>
+  <li>Steps unlock progressively within a simulation.</li>
+  <li>Engine audio is enabled by default where applicable.</li>
+</ul>
+
+<h3>4.5 Assessments</h3>
+<p><code>assessmentarea_*.html</code> pages deliver per-module quizzes. Submitting an assessment records the score via <code>save_assessment.php</code>, updates the student's performance record, and writes an audit-log entry. Results are visible to teachers and admins.</p>
+
+<h3>4.6 Notifications (real-time)</h3>
+<p>The bell icon shows an unread-count badge. Notifications are delivered by <b>Server-Sent Events</b> (<code>sse.php</code>) — new items appear instantly without refreshing (60-second polling is only a fallback). Opening the dropdown lists messages; each item can be marked <b>read</b> or <b>unread</b> individually. Notifications arrive when a teacher leaves feedback, an admin broadcasts an announcement, or other relevant events occur.</p>
+
+<h3>4.7 Messages</h3>
+<p><code>messages.html</code> shows the student's inbox (via <code>student_messages.php</code>): teacher feedback, system notices, and admin announcements, each with read/unread state.</p>
+
+<h3>4.8 Profile &amp; progress</h3>
+<p><code>editprofile.html</code> lets the student update profile details and photo. <code>trackperf.html</code> summarizes completion, scores, and history across modules, simulations, and assessments.</p>
+
+<!-- ===================== 5. TEACHER ===================== -->
+<h2>5. Teacher Guide</h2>
+
+<h3>5.1 Dashboard</h3>
+<p><code>teacherdash.html</code> summarizes assigned sections, student counts, recent submissions, and pending feedback. The sidebar links to Students, Modules, Assessments, Practice, Analytics, Reports, Notifications, and Settings.</p>
+
+<h3>5.2 Students, modules, assessments &amp; practice review</h3>
+<ul>
+  <li><code>teacherstudents.html</code> — roster of students in assigned sections with progress status.</li>
+  <li><code>teachermodules.html</code> — module completion overview.</li>
+  <li><code>teacherassess.html</code> — assessment results and scores per student.</li>
+  <li><code>teacherpractice.html</code> — practice-simulation attempts, scores, and completion status.</li>
+</ul>
+
+<h3>5.3 Leaving feedback</h3>
+<p>Teachers can attach a comment to a student's module, assessment, or practice submission via <code>teacher_comments.php</code>. Submitting feedback:</p>
+<ul>
+  <li>Writes the comment to the student's record.</li>
+  <li>Pushes a real-time notification/message to that student's bell (<code>mmNotifyUser</code> + SSE).</li>
+  <li>Writes a <code>Feedback Comment Added</code> entry to the activity log (module = work title, status = Feedback Submitted).</li>
+</ul>
+
+<h3>5.4 Analytics &amp; reports</h3>
+<p><code>teacheranalytics.html</code> charts class performance; <code>teacherreports.html</code> lists/export generated reports.</p>
+
+<h3>5.5 Notifications &amp; settings</h3>
+<p><code>teachernotif.html</code> is the teacher notification center (same SSE real-time behavior). <code>teachersettings.html</code> manages profile, password, and preferences.</p>
+
+<!-- ===================== 6. ADMIN ===================== -->
+<h2>6. Administrator Guide</h2>
+
+<h3>6.1 Dashboard &amp; analytics</h3>
+<p><code>admindash.html</code> shows platform-wide totals (students, teachers, modules, activity). <code>adminanalytics.html</code> provides charts for enrollment, progress, and engagement.</p>
+
+<h3>6.2 User management</h3>
+<p><code>adminstud.html</code> manages students and <code>admintech.html</code> manages teachers. Both support create / edit / delete. Creating an account triggers the temporary-password + email flow described in §3.4; edits and deletions write audit rows. Admin accounts themselves are managed from settings (see §6.7).</p>
+
+<h3>6.3 Modules, assessments &amp; practice configuration</h3>
+<ul>
+  <li><code>adminmod.html</code> — learning-module content and visibility (incl. archive).</li>
+  <li><code>adminassess.html</code> — assessment definitions and results.</li>
+  <li><code>adminpractice.html</code> — practice-simulation configuration and attempts.</li>
+</ul>
+<p>All mutations are recorded in the activity log.</p>
+
+<h3>6.4 Reports</h3>
+<p><code>adminreports.html</code> generates and downloads reports (Student Progress, Module Performance, Assessment Results, Teacher Activity, Engagement &amp; Retention, Practice Session) via <code>admin_data_api.php?action=generate_report</code>; each generation is logged.</p>
+
+<h3>6.5 Notification center</h3>
+<p><code>adminnotif.html</code> receives real-time alerts (registrations, failed logins, feedback, cron digest). Admins can also broadcast notifications to Students, Teachers, or All via <code>send_notification</code>, which delivers in-app and writes a <code>Notification Broadcasted</code> audit row.</p>
+
+<h3>6.6 System settings</h3>
+<p><code>adminsettings.html</code> covers admin profile/password, platform settings, notification preferences, security settings, appearance, and admin-user management — all persisted through <code>admin_data_api.php</code>.</p>
+
+<h3>6.7 Activity logs &amp; audit trail</h3>
+<p><code>adminactivitylogs.html</code> is the audit-trail viewer, backed by <code>get_activity_logs</code>. It is <b>admin-only</b> — the API requires an authenticated Admin session for every action. Each entry shows:</p>
+<table>
+  <tr><th>Field</th><th>Source</th></tr>
+  <tr><td>User (name/email), Role</td><td>Resolved from students / instructors / admin tables</td></tr>
+  <tr><td>Action performed</td><td>e.g. Login, Logout, Account Registered, Password Changed, Student Deleted, Feedback Comment Added</td></tr>
+  <tr><td>Module / transaction</td><td>Dedicated <code>module</code> column (module title, Accounts, Security, System…)</td></tr>
+  <tr><td>Status</td><td>Dedicated <code>status</code> column (Success, Completed, Submitted, Deleted, Pending Verification…)</td></tr>
+  <tr><td>Description, date &amp; time, IP</td><td>Stored per row</td></tr>
+</table>
+<p>Recorded automatically: registrations, email verification, login/logout (all roles), password changes/resets, admin CRUD on accounts, assessment &amp; simulation submissions, teacher feedback, failed logins, notification broadcasts, report generation, danger-zone executions, cron runs, and backup/restore operations.</p>
+<p>The page supports full-text search, filters (type, severity, period), pagination, per-entry detail modal, and <b>CSV export</b> (including Module and Status columns).</p>
+
+<h3>6.8 System backup &amp; restore</h3>
+<p><code>adminsystembackup.html</code> lists backups, runs on-demand backups (<code>run_backup</code>), downloads/deletes backup files, restores a backup (<code>restore_backup</code>), and saves a backup schedule (<code>save_backup_schedule</code>). Backup and restore operations are audit-logged.</p>
+
+<h3>6.9 Danger zone</h3>
+<p>The danger-zone panel (<code>execute_danger_action</code>) provides destructive operations: reset progress, archive modules, clear activity logs (by age or all), delete all students, and factory reset. <b>Every execution is written to the activity log before/with the action</b> and requires an authenticated admin session.</p>
+<div class="warn"><b>Caution:</b> danger-zone actions are irreversible. They exist for demonstration/reset purposes and should be used carefully.</div>
+
+<!-- ===================== 7. TROUBLESHOOTING ===================== -->
+<h2>7. Troubleshooting &amp; FAQ</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td>Redirected to "Check your email" after sign-up</td><td>Expected — verify the email via the link (valid 24h). Use Resend if expired.</td></tr>
+  <tr><td>403 <code>email_not_verified</code> on portal pages</td><td>Account not yet verified — open the verification email or resend from <code>verify_notice.html</code>.</td></tr>
+  <tr><td>Redirected to <code>changepassword.html</code> after login</td><td>Admin-created account — set a new password to unlock the portal.</td></tr>
+  <tr><td>Verification/reset email not arriving</td><td>Check spam; confirm <code>SMTP_USER</code>/<code>SMTP_PASS</code> in <code>mail_config.php</code>. Every send is archived in <code>mail_outbox/</code> and the <code>email_log</code> table regardless.</td></tr>
+  <tr><td>"Invalid or expired link" on verify/reset</td><td>Tokens are single-use and expire (24h verify / 1h reset). Request a new one.</td></tr>
+  <tr><td>Notifications not appearing</td><td>SSE needs an open session; the 60s poll is the fallback. Check that <code>sse.php</code> is reachable.</td></tr>
+  <tr><td>Practice simulation locked</td><td>Complete the corresponding learning module first.</td></tr>
+  <tr><td>Forgot admin password</td><td>Use "Forgot password?" on <code>adminlogin.html</code>, or reset via the database/backup restore.</td></tr>
+</table>
+
+<!-- ===================== 8. APPENDIX ===================== -->
+<h2>8. Appendix — Feature-to-Checklist Mapping</h2>
+<table>
+  <tr><th>Checklist requirement</th><th>Implementation</th></tr>
+  <tr><td>Real-time notifications (no refresh)</td><td>SSE push via <code>sse.php</code> + <code>js/sse-bus.js</code>; bells/badges/dropdowns update instantly; polling only as 60s fallback.</td></tr>
+  <tr><td>Async mechanism</td><td>Server-Sent Events (native browser <code>EventSource</code>).</td></tr>
+  <tr><td>Time-based notifications</td><td><code>cron_notifications.php</code> daily digest via Windows Task Scheduler / cron / <code>?key=</code>.</td></tr>
+  <tr><td>Email verification on registration</td><td><code>auth_tokens.php</code> + <code>verify_email.php</code> + branded SMTP email; hard 403 block until verified.</td></tr>
+  <tr><td>Admin temp password + forced change</td><td><code>mmGenerateTempPassword()</code> in <code>admin_data_api.php</code>; <code>must_change_password</code> flag → <code>changepassword.html</code> → <code>change_password.php</code>.</td></tr>
+  <tr><td>Forgot/reset password</td><td>Single-use 1-hour token emailed via <code>forgot_password.php</code> → <code>reset_password.html</code>.</td></tr>
+  <tr><td>Activity logs &amp; audit trail</td><td><code>activity_logs</code> table (user, role, action, module, status, description, IP, timestamp); <code>mmLogActivity()</code>; admin-only viewer with search/filter/CSV; SSE-linked notifications.</td></tr>
+</table>
+
+<p class="footer-note">MotoMaster System User Manual — Version 1.0 · Capstone Final Submission · Generated 2026-11-29. For questions contact the project team.</p>
+
+</body>
+</html>

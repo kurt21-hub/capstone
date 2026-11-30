@@ -8,7 +8,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap"
         rel="stylesheet" />
-    <script src="js/devtools-guard.js?v=3"></script>
 </head>
 <style>
     *,
@@ -798,13 +797,6 @@
                     <div class="timer-val" id="timer">00:00:00</div>
                 </div>
             </div>
-            <button class="end-btn" onclick="restartSimulation()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 4v6h6" />
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                </svg>
-                Restart
-            </button>
             <button class="end-btn" onclick="endSimulationAndSave()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10" />
@@ -964,8 +956,8 @@
                     <div class="sound-toggle-copy">
                         <div class="sound-toggle-label">Engine Swipe</div>
                         <strong>Engine sound</strong>
-                        <span>Starts ON — switch OFF to service safely.</span>
-                        <span class="sound-state" id="engineSoundState">ON</span>
+                        <span>Turn ON to play the engine audio loop.</span>
+                        <span class="sound-state" id="engineSoundState">OFF</span>
                     </div>
                     <label class="sound-switch" for="engineSwipeToggle" aria-label="Engine sound toggle">
                         <input type="checkbox" id="engineSwipeToggle">
@@ -1172,11 +1164,6 @@
     </div>
 
     <script src="js/practice_progress.js"></script>
-    <script>
-        // Flag that a practice simulation is open — an assessment running in
-        // another tab watches this key and finalizes itself immediately.
-        try { localStorage.setItem('motomasterActiveSim', 'practice:' + document.title); } catch (e) {}
-    </script>
     <script>
         const toggleBtn = document.getElementById('toggleBtn');
         const panel = document.querySelector('.panel');
@@ -2710,7 +2697,6 @@
                 if (saved.completion_status === 'Completed') {
                     // Starting a new attempt - reset tracker and status to In Progress
                     console.log('PracticeArea: Previous attempt was completed. Starting new attempt.');
-                    applyStartupEngineState();
                     await saveCurrentProgress('In Progress');
                 } else {
                     // Restore tracker data
@@ -2731,7 +2717,6 @@
                     // stale saved done-states (e.g. old checkbox ticks) must not be
                     // restored — the student re-verifies each item by doing the action.
                     window.stepInstrDone = {};
-                    applyStartupEngineState();
                     updateStepUI();
                     console.log('PracticeArea: Resumed at step', currentStepIndex + 1, 'of', totalSteps);
                 }
@@ -2788,7 +2773,6 @@
                 __progressLoaded = true;
             } else {
                 console.log('PracticeArea: No saved progress found');
-                applyStartupEngineState();
             }
         }
 
@@ -2849,40 +2833,6 @@
             window.location.href = 'practicetasks.html';
         }
         window.endSimulationAndSave = endSimulationAndSave;
-
-        // Restart the simulation from Step 1 — stores the steps completed so
-        // far, clears the current attempt, then reloads to a fresh state.
-        window.restartSimulation = function () {
-            const doRestart = async () => {
-                try { await saveCurrentProgress('In Progress'); } catch (e) { console.warn('Save before reset failed:', e); }
-                try {
-                    const res = await fetch('reset_practice.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ title: 'Engine Oil Change' })
-                    });
-                    const data = await res.json();
-                    if (!data || !data.success) throw new Error((data && data.message) || 'Reset failed');
-                } catch (e) {
-                    console.warn('Reset request failed:', e);
-                    try {
-                        if (typeof window.showSequenceWarning === 'function') {
-                            window.showSequenceWarning('Restart failed — the attempt could not be reset.');
-                        } else {
-                            console.warn('Restart failed — the attempt could not be reset.');
-                        }
-                    } catch (e2) { console.warn('Restart failed — the attempt could not be reset.'); }
-                    return;
-                }
-                window.__practiceCompleted = true;
-                window.location.reload();
-            };
-            if (typeof window.showToolUseCard === 'function') {
-                window.showToolUseCard('Restart Simulation?', 'Your progress is saved first, then the simulation starts over from Step 1.', doRestart);
-            } else if (window.confirm('Restart simulation? Your progress will be saved and the simulation will start over from Step 1.')) {
-                doRestart();
-            }
-        };
 
         /**
          * Start auto-save interval (saves every 30 seconds)
@@ -2954,23 +2904,9 @@
                     await engineSwipeAudio.play();
                 } catch (error) {
                     console.warn('Engine swipe audio could not start:', error);
-                    // Browsers block autoplay before the first user gesture.
-                    // Keep the engine ON and keep retrying on every user
-                    // interaction until the audio actually starts playing.
-                    const startEvents = ['pointerdown', 'keydown', 'touchstart', 'click'];
-                    const stopRetrying = () => {
-                        startEvents.forEach((evt) => document.removeEventListener(evt, retryPlay));
-                    };
-                    function retryPlay() {
-                        if (!engineSwipeEnabled) {
-                            stopRetrying();
-                            return;
-                        }
-                        engineSwipeAudio.play()
-                            .then(stopRetrying)
-                            .catch(() => { /* still blocked — try again on the next gesture */ });
-                    }
-                    startEvents.forEach((evt) => document.addEventListener(evt, retryPlay));
+                    engineSwipeEnabled = false;
+                    if (stateLabel) stateLabel.textContent = 'OFF';
+                    if (toggle) toggle.checked = false;
                 }
             } else {
                 engineSwipeAudio.pause();
@@ -3001,17 +2937,6 @@
             window.practiceStepIndex = currentStepIndex;
         }
         syncPracticeStepIndex();
-
-        // Engine sound policy on (re)load: Step 1 starts with the engine ON
-        // — the student switches it OFF via the toggle to verify the
-        // "engine is completely OFF" inspection items. A refreshed page
-        // landing on a later step stays silent.
-        function applyStartupEngineState() {
-            const shouldBeOn = currentStepIndex === 0;
-            if (shouldBeOn !== engineSwipeEnabled) setEngineSwipeEnabled(shouldBeOn);
-        }
-        window.applyStartupEngineState = applyStartupEngineState;
-        applyStartupEngineState();
 
         function classifySequenceMessage(message) {
             const text = (message || '').toLowerCase();
@@ -3332,14 +3257,6 @@
                 }
             }
 
-            // Steps 2–4 (indices 1–3): the engine must stay OFF — force it off
-            // whenever one of those steps becomes active. The sound card is
-            // hidden on these steps, so audio left running could not be
-            // switched off by the student.
-            if (currentStepIndex >= 1 && currentStepIndex <= 3 && engineSwipeEnabled) {
-                setEngineSwipeEnabled(false);
-            }
-
             // Update step bar circles
             document.querySelectorAll('.step-circle').forEach((el, i) => {
                 el.classList.remove('active', 'done');
@@ -3475,13 +3392,6 @@
         function setInspectChecked(index, checked) {
             const li = document.querySelector(`#inspectionList li[data-index="${index}"]`);
             if (li) li.classList.toggle('done', !!checked);
-            // Items 0-1 follow the live engine state and get unchecked when the
-            // engine runs, so once the whole checklist has been completed we
-            // treat Step 1 as permanently done (used by the Step 5 leak check).
-            const items = document.querySelectorAll('#inspectionList li');
-            if (items.length > 0 && Array.from(items).every((el) => el.classList.contains('done'))) {
-                window.__step1AllDone = true;
-            }
         }
 
         // Boxes 1 & 2 follow the engine state: checked when the engine sound is OFF
@@ -3490,6 +3400,7 @@
             setInspectChecked(0, off);
             setInspectChecked(1, off);
         }
+        syncEngineOffChecklist();
 
         // Generic "Use tool?" card, same style as the battery use card
         function showToolUseCard(toolKey, title, desc) {
@@ -3545,9 +3456,13 @@
             const card = el ? el.closest('.tool-card') : null;
             if (card) card.style.borderColor = '#16a34a';
 
-            // Step 1 item 3: vehicle secured via jack stand (card only — no 3D placement)
+            // Step 1 item 3: vehicle secured via jack stand
             if (key === 'jackstand') {
                 setInspectChecked(2, true);
+                // drop the jack stand under the car in the 3D scene
+                if (typeof window.placeJackStand === 'function') {
+                    try { window.placeJackStand(); } catch (e) { console.warn('placeJackStand failed', e); }
+                }
             }
             // Step 1 item 4: gloves AND goggles both in use
             if (safetyToolState.gloves && safetyToolState.goggles) setInspectChecked(3, true);
@@ -3932,107 +3847,6 @@
                 });
                 document.body.appendChild(card);
             });
-        }
-
-        // Count instruction items left undone in steps 1-4 (step 5 is in progress)
-        function countMissedInstructions() {
-            let missed = 0;
-            // Step 1 uses the inspection checklist's .done class. Items 0-1
-            // uncheck themselves while the engine runs, so count live state
-            // only if the checklist was never fully completed.
-            if (!window.__step1AllDone) {
-                missed += document.querySelectorAll('#inspectionList li:not(.done)').length;
-            }
-            // Steps 2-4 use window.stepInstrDone (items: 4, 5, 4)
-            const counts = { 1: 4, 2: 5, 3: 4 };
-            [1, 2, 3].forEach((s) => {
-                const arr = (window.stepInstrDone && window.stepInstrDone[s]) || [];
-                for (let i = 0; i < counts[s]; i++) if (!arr[i]) missed++;
-            });
-            return missed;
-        }
-
-        // Step 5: after the engine starts, run a "Checking for leaks" progress bar;
-        // at 100% show NO LEAKS FOUND, or LEAK FOUND if earlier items were skipped.
-        // OK verifies items 2 (inspect for leaks) and 3 (stop if leaks appear).
-        function showNoLeaksInfo() {
-            let existing = document.getElementById('noLeaksCard');
-            if (existing) existing.remove();
-            const card = document.createElement('div');
-            card.id = 'noLeaksCard';
-            card.style.cssText = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                z-index: 100000;
-                background: #fff;
-                border-radius: 16px;
-                padding: 24px;
-                box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-                font-family: 'Nunito', sans-serif;
-                min-width: 280px;
-                text-align: center;
-            `;
-            card.innerHTML = `
-                <div style="margin-bottom: 16px;">
-                    <h3 style="font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: 700; color: #1a1a2e; margin: 0;">Leak Inspection</h3>
-                    <p style="font-size: 0.8rem; color: #6b7280; margin: 8px 0 0;">Checking the drain plug and filter area for leaks…</p>
-                </div>
-                <div class="rp-prog-label" id="leakCheckLabelWrap">
-                    <span id="leakCheckLabel">Checking for leaks</span>
-                    <span id="leakCheckText">0%</span>
-                </div>
-                <div class="rp-prog-bar">
-                    <div class="rp-prog-fill" id="leakCheckFill" style="transition:width 0.12s linear;"></div>
-                </div>
-                <div id="leakResultWrap" style="display:none;margin-top:14px;"></div>
-            `;
-            document.body.appendChild(card);
-
-            const fill = card.querySelector('#leakCheckFill');
-            const label = card.querySelector('#leakCheckText');
-            const nameEl = card.querySelector('#leakCheckLabel');
-            const resultWrap = card.querySelector('#leakResultWrap');
-            let pct = 0;
-            const timer = setInterval(() => {
-                pct = Math.min(100, pct + 2.5);
-                if (fill) fill.style.width = pct + '%';
-                if (label) label.textContent = Math.round(pct) + '%';
-                if (pct >= 100) {
-                    clearInterval(timer);
-                    const missed = countMissedInstructions();
-                    if (missed > 0) {
-                        resultWrap.innerHTML = `
-                            <p style="font-size: 0.85rem; font-weight: 800; color: #dc2626; margin: 0 0 12px;">LEAK FOUND — ${missed} instruction(s) were missed earlier</p>
-                            <button id="noLeaksOkBtn" style="width: 100%; padding: 12px; border: none; border-radius: 10px; background: #dc2626; color: #fff; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;">OK</button>
-                        `;
-                    } else {
-                        resultWrap.innerHTML = `
-                            <p style="font-size: 0.85rem; font-weight: 800; color: #16a34a; margin: 0 0 12px;">NO LEAKS FOUND — drain plug and filter area are clean</p>
-                            <button id="noLeaksOkBtn" style="width: 100%; padding: 12px; border: none; border-radius: 10px; background: #16a34a; color: #fff; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;">OK</button>
-                        `;
-                    }
-                    resultWrap.style.display = 'block';
-                    if (nameEl) nameEl.textContent = 'Inspection complete';
-                    const missedCount = missed;
-                    card.querySelector('#noLeaksOkBtn').addEventListener('click', () => {
-                        card.remove();
-                        if (missedCount === 0) {
-                            markInstructionDone(4, 1); // Inspect the drain plug and filter area for leaks
-                            markInstructionDone(4, 2); // Stop the engine immediately if leaks appear
-                        } else {
-                            // Leak found — shut the engine off and send the user
-                            // back to Step 1 to redo the missed instructions
-                            const engToggle = document.getElementById('engineSwipeToggle');
-                            if (engToggle) engToggle.checked = false;
-                            setEngineSwipeEnabled(false);
-                            currentStepIndex = 0;
-                            updateStepUI();
-                        }
-                    });
-                }
-            }, 100);
         }
 
         // Wire Next Step button

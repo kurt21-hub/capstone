@@ -540,8 +540,8 @@
                 
                 if (res.ok && data.success) {
                     errEl.classList.remove('show');
-                    showSuccessModal('Your administrative account has been created successfully. Welcome to MotoMaster Admin Panel!', () => {
-                        window.location.href = 'admindash.html';
+                    showSuccessModal('Account created! We sent a verification link to ' + email + '. Click it to activate your admin account, then sign in.', () => {
+                        window.location.href = 'adminlogin.html';
                     });
                 } else {
                     errEl.textContent = data.message || 'Signup failed';

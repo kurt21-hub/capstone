@@ -8,6 +8,15 @@
     let cachedMessages = [];
     let currentFilter = 'all';
 
+    // Inject the shared SSE bus once so notifications arrive in real time.
+    function ensureSseBus() {
+        if (window.__mmSseBusRequested) return;
+        window.__mmSseBusRequested = true;
+        const s = document.createElement('script');
+        s.src = 'js/sse-bus.js';
+        document.head.appendChild(s);
+    }
+
     // 1. Inject Styles for dropdown, notes, and filter tabs dynamically
     function injectNotificationStyles() {
         const style = document.createElement('style');
@@ -288,6 +297,20 @@
             dropdown.addEventListener('click', (e) => {
                 e.stopPropagation();
             });
+
+            // Per-message mark read / mark unread actions
+            dropdown.addEventListener('click', async (e) => {
+                const btn = e.target.closest('.bell-mini-btn');
+                if (!btn) return;
+                e.stopPropagation();
+                const param = btn.dataset.act === 'read' ? 'read_id' : 'unread_id';
+                try {
+                    await fetch(`student_messages.php?${param}=${encodeURIComponent(btn.dataset.id)}`);
+                } catch (err) {
+                    console.error('Failed to update message state', err);
+                }
+                loadNotifications();
+            });
         }
 
         try {
@@ -398,6 +421,10 @@
                         <span>${escapeHtml(msg.sender_role)} → ${escapeHtml(msg.recipient_role)}</span>
                         <span>${isUnread ? 'Unread' : 'Read'}</span>
                     </div>
+                    <div style="display:flex;justify-content:flex-end;gap:6px;">
+                        ${isUnread ? `<button class="bell-mini-btn" data-act="read" data-id="${msg.message_id}" style="background:none;border:1px solid #cbd5e1;color:#475569;font-family:inherit;font-size:0.6rem;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;">Mark read</button>` : ''}
+                        ${!isUnread && msg.direction === 'incoming' ? `<button class="bell-mini-btn" data-act="unread" data-id="${msg.message_id}" style="background:none;border:1px solid #cbd5e1;color:#475569;font-family:inherit;font-size:0.6rem;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;">Mark unread</button>` : ''}
+                    </div>
                 </div>
             `;
         }).join('');
@@ -502,11 +529,16 @@
     // Initialize notification features
     function init() {
         injectNotificationStyles();
+        ensureSseBus();
         loadNotifications();
         setupBellClick();
         loadModuleNotes();
-        // Refresh notifications every 30 seconds
-        setInterval(loadNotifications, 30000);
+        // Real-time push: server-sent events trigger an instant refresh
+        window.addEventListener('mm-notification', function () {
+            loadNotifications();
+        });
+        // Fallback poll in case the SSE stream is unavailable
+        setInterval(loadNotifications, 60000);
     }
 
     if (document.readyState === 'loading') {

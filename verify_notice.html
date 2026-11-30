@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email – MotoMaster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f3f4f6; font-family: 'Nunito', sans-serif; padding: 20px; }
+        .card { background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 36px; width: 100%; max-width: 440px; border-top: 4px solid #2563eb; text-align: center; }
+        .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .brand img { height: 34px; }
+        .brand span { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: #1a1a2e; }
+        .icon { width: 60px; height: 60px; border-radius: 50%; background: #eff6ff; color: #2563eb; font-size: 28px; line-height: 60px; margin: 0 auto 14px; }
+        h1 { font-size: 1.3rem; color: #1a1a2e; margin-bottom: 8px; }
+        p { font-size: .85rem; color: #6b7280; line-height: 1.6; margin-bottom: 10px; }
+        .email { font-weight: 800; color: #1a1a2e; word-break: break-all; }
+        button { width: 100%; margin-top: 14px; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: .5px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { opacity: .6; }
+        .msg { margin-top: 12px; font-size: .8rem; font-weight: 700; border-radius: 8px; padding: 10px; display: none; }
+        .msg.ok { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .msg.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        a.back { display: inline-block; margin-top: 14px; font-size: .8rem; color: #2563eb; font-weight: 700; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="brand"><img src="images/finalogo.png" alt="MotoMaster" onerror="this.style.display='none'"><span>MotoMaster</span></div>
+    <div class="icon">&#9993;</div>
+    <h1>Verify your email</h1>
+    <p>Your account is almost ready. We sent a verification link to:</p>
+    <p class="email" id="emailEcho"></p>
+    <p>Click the link in that email to activate your account. Check your spam folder if you don't see it.</p>
+    <button id="resendBtn" onclick="resend()">Resend verification email</button>
+    <div class="msg" id="msg"></div>
+    <a class="back" href="signin.html">&larr; Back to sign in</a>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const role = params.get('role') || 'Student';
+const email = params.get('email') || '';
+document.getElementById('emailEcho').textContent = email || '(your email)';
+
+function showMsg(text, ok) {
+    const el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+async function resend() {
+    const btn = document.getElementById('resendBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+        const res = await fetch('resend_verification.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: role, email: email })
+        });
+        const data = await res.json();
+        showMsg(data.message || 'Done.', res.ok && data.success);
+    } catch (e) {
+        showMsg('Network error. Please try again.', false);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend verification email';
+    }
+}
+</script>
+</body>
+</html>

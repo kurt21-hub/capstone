@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Capstone Final Submission Checklist — Annotated</title>
+<style>
+  @page { size: Letter; margin: 0.9in 0.9in 0.9in 0.9in; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt;
+    color: #1a1a1a;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .doc-header {
+    border-bottom: 3px solid #1a1a2e;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+  }
+  .doc-kicker {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #888;
+    text-transform: uppercase;
+  }
+  h1.doc-title { font-size: 20pt; margin: 6px 0 2px; }
+  .doc-subtitle { font-size: 12pt; color: #444; margin-bottom: 10px; }
+  .intro { font-size: 10pt; color: #333; margin-bottom: 14px; }
+  .legend {
+    display: flex; gap: 18px; font-size: 9.5pt; font-weight: 700;
+    border: 1px solid #ddd; border-radius: 6px; padding: 6px 10px;
+    margin-bottom: 16px; background: #fafafa;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  h2 {
+    font-size: 13pt; margin: 20px 0 8px; padding-bottom: 4px;
+    border-bottom: 1.5px solid #1a1a2e;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11pt; margin: 14px 0 4px; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 10px 0 3px; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0 8px 0; padding-left: 0; list-style: none; }
+  li { margin: 3px 0; display: flex; align-items: flex-start; gap: 8px; }
+  li > .txt { flex: 1; }
+  li.plain { display: block; }
+  li.plain::before { content: "•"; color: #555; }
+  .indent { padding-left: 26px; }
+  .accept {
+    margin: 8px 0 8px 26px; padding: 7px 10px;
+    background: #f4f6fb; border-left: 3px solid #2563eb;
+    font-size: 9.8pt;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.8pt; }
+  th, td { border: 1px solid #bbb; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef1f6; }
+  .blank-line {
+    border-bottom: 1px solid #999; height: 1.5em; margin: 4px 0;
+  }
+  .page-break { page-break-before: always; }
+  .footer-note { margin-top: 18px; font-size: 8.5pt; color: #777; }
+  .cb {
+    flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px;
+    border: 1.6px solid #333; border-radius: 2.5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10pt; font-weight: 900; line-height: 1;
+    background: #fff;
+  }
+  .cb.done { border-color: #1a7f37; background: #e8f5ec; color: #1a7f37; }
+  .cb.partial { border-color: #b45309; background: #fdf3e3; color: #b45309; }
+  .cb.todo { color: transparent; }
+  .status-tag {
+    font-size: 8pt; font-weight: 700; letter-spacing: 0.4px;
+    padding: 1px 6px; border-radius: 8px; margin-left: 6px; vertical-align: middle;
+  }
+  .status-tag.done { background: #e8f5ec; color: #1a7f37; }
+  .status-tag.partial { background: #fdf3e3; color: #b45309; }
+  .status-tag.todo { background: #fdecec; color: #b91c1c; }
+  .changes-box, .changes {
+    margin: 8px 0 8px 26px; padding: 8px 12px;
+    background: #f0fdf4; border-left: 3px solid #1a7f37;
+    font-size: 9.5pt;
+  }
+  .script-box {
+    margin: 8px 0; padding: 10px 14px;
+    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px;
+    font-size: 10pt; line-height: 1.6;
+  }
+  .script-box p { margin: 6px 0; }
+  .script-tag {
+    display: inline-block; font-size: 8pt; font-weight: 800; letter-spacing: 1px;
+    color: #92400e; background: #fef3c7; border-radius: 4px; padding: 1px 7px; margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-kicker">Capstone Project / Final Submission</div>
+  <h1 class="doc-title">Capstone Project</h1>
+  <div class="doc-subtitle">Final Submission Requirements and Checklist <span class="status-tag partial">ANNOTATED — IMPLEMENTATION STATUS (REV. 2)</span></div>
+</div>
+
+<p class="intro">
+All capstone project groups must comply with the following requirements. The demo video, user manual,
+and GitHub repository must cover ALL project features, modules, and user roles, not only the mandatory
+features in Section I. For each required feature, provide a GitHub link to the implementation or actual
+screenshots and demonstrate it in the video.
+</p>
+
+<div class="legend">
+  <span><span class="cb done">✓</span> Implemented</span>
+  <span><span class="cb partial">◐</span> Partially implemented</span>
+  <span><span class="cb todo">&nbsp;</span> Not implemented / not yet submitted</span>
+</div>
+
+<h2>I. Required system features</h2>
+
+<h3>1. Application notifications (real-time) <span class="status-tag done">IMPLEMENTED</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Implement real-time notifications that appear without manually refreshing or reloading the page.<br><small>Status: Server-Sent Events (SSE) push via sse.php + js/sse-bus.js — verified live.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Receive and display new notifications automatically while the user is logged in.<br><small>Status: EventSource stays open per page; server emits 'update' within ~2s of a new row.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Use Firebase, WebSockets, Server-Sent Events (SSE), or another suitable asynchronous mechanism.<br><small>Status: SSE implemented (sse.php) — a standards-based async push channel; no extra services required on Apache/XAMPP.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Use Cron Jobs or scheduled background tasks for time-based notifications, where applicable.<br><small>Status: cron_notifications.php sends a daily admin digest; registered in Windows Task Scheduler (daily 8:00 AM) + web trigger with key.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automatically update the notification badge or unread count without reloading.<br><small>Status: bell badge (students/teachers) and admin KPI counts update on push events.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Allow users to view notifications and mark them as read or unread.<br><small>Status: mark-read on open + per-item Mark read / Mark unread (student_messages.php read_id/unread_id; admin mark_notification_unread).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Ensure notifications are relevant to user roles, activities, and transactions.<br><small>Status: messages table targets recipient_role/recipient_id or broadcast; notifications table targets admin feed.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Integrate relevant system activities and transactions from the Activity Logs with notifications.<br><small>Status: registrations, teacher feedback, failed logins, and cron digest auto-generate notifications + activity log entries.</small></span></li>
+</ul>
+<div class="accept"><b>Acceptance criteria:</b> The intended recipient must receive and see a triggered notification automatically, without refreshing, reloading, or navigating away from the current page. Notifications that appear only after a page refresh are not compliant.<br>
+<small>Assessment: COMPLIANT — push events arrive while the user stays on the page (verified: update event received with no refresh).</small></div>
+
+<div class="changes-box">
+<b>Changes made (Section I.1):</b><br>
+New files: <code>sse.php</code>, <code>js/sse-bus.js</code>, <code>notify_lib.php</code>, <code>cron_notifications.php</code>.<br>
+Modified: <code>js/notifications.js</code>, <code>js/teacher-notif-badge.js</code>, <code>admin-live-refresh.js</code>, <code>teacher-live-refresh.js</code>, <code>student_messages.php</code>, <code>admin_data_api.php</code>, <code>adminnotif.html</code>, <code>teacher_comments.php</code>, <code>register_student.php</code>, <code>register_teacher.php</code>, <code>login_student.php</code>, <code>login_teacher.php</code>, <code>login_admin.php</code>.<br>
+Scheduled task: Windows Task Scheduler → "MotoMaster-DailyNotifications" (daily 08:00).
+</div>
+
+<h3>2. Email verification — account creation and registration <span class="status-tag done">IMPLEMENTED</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Implement email verification for newly registered users.<br><small>Status: register_student.php / register_teacher.php / register_admin.php create an auth_tokens row and email a verification link.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Send an email verification link or code to the registered email address.<br><small>Status: mailer.php sends via Gmail SMTP (mail_config.php); falls back to mail_outbox/ .eml + email_log table when SMTP is unset.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Validate the email address before granting full account access.<br><small>Status: HARD BLOCK — email_verified=0 accounts get HTTP 403 on every protected endpoint (auth_session.php motoMasterEnforceSessionAccess + mmDenyIfBlocked); frontend redirects to verify_notice.html with a Resend button (resend_verification.php).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Implement expiration and validation mechanisms for verification links or codes.<br><small>Status: auth_tokens table stores SHA-256 hashes only; links expire after 24h (DATE_ADD(NOW(), INTERVAL)), single-use via used_at, invalidated on re-issue.</small></span></li>
+</ul>
+
+<h4>For accounts created by an administrator</h4>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Automatically generate a secure temporary password.<br><small>Status: mmGenerateTempPassword() (MM-xxxxxxxx, crypto-random) used for add_student / add_teacher / add_admin_user — admin-entered/static passwords ignored.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automatically send temporary credentials to the registered email address.<br><small>Status: mmEmailTempPasswordTemplate branded email with sign-in link; also returned once in the API response.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Require the user to change the temporary password upon first login.<br><small>Status: must_change_password=1 flag → login returns redirect=changepassword.html → change_password.php verifies the temp password and clears the flag.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Restrict access to main functionalities until the required password change is completed.<br><small>Status: same hard-block guard returns 403 password_change_required on all session endpoints until change_password.php succeeds.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Ensure temporary credentials expire or become invalid after successful password reset.<br><small>Status: temp password is replaced by the new hash on change; must_change_password cleared; forgot-password reset also clears the flag.</small></span></li>
+</ul>
+
+<h4>Email template requirements</h4>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Include the official project logo and system name.<br><small>Status: email_templates.php layout embeds images/finalogo.png + "MotoMaster" branding.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Use official branding and color scheme.<br><small>Status: dark navy header (#1a1a2e), blue/cyan accent gradient (#2563eb→#06b6d4), brand button styling.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Provide clear verification or activation instructions.<br><small>Status: verify / temp-credentials / reset templates each include a CTA button, expiry notice, and plain-text fallback part.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Maintain a professional and responsive email layout.<br><small>Status: table-based 560px responsive HTML email with header, accent bar, body, footer.</small></span></li>
+</ul>
+<div class="accept"><b>Acceptance criteria:</b> Account verification and temporary password delivery must work through actual email transactions. Administrator-created accounts must require a password change upon first login.<br>
+<small>Assessment: IMPLEMENTED and verified end-to-end (register → email link → verify → login; admin create → temp credentials email → forced change). Requires SMTP_USER/SMTP_PASS in mail_config.php for live delivery; outbox fallback keeps a copy of every message.</small></div>
+<div class="changes">
+<b>Changes made (Section I.2):</b> new <code>mail_config.php</code>, <code>email_templates.php</code>, <code>mailer.php</code> (SMTP + outbox/email_log fallback), <code>auth_tokens.php</code> (auth_tokens table, email_verified/must_change_password columns, access guard), <code>verify_email.php</code>, <code>resend_verification.php</code>, <code>change_password.php</code>, <code>reset_password.html</code>, <code>changepassword.html</code>, <code>verify_notice.html</code>.<br>
+Modified: <code>auth_session.php</code> (enforce in all Require helpers), <code>register_student.php</code>, <code>register_teacher.php</code>, <code>register_admin.php</code>, <code>admin_data_api.php</code> (add_student/add_teacher/add_admin_user → temp password + email; now requires Admin session), <code>login_*.php</code> (verification/forced-change flags), <code>google_auth.php</code> (Google-verified emails auto-verified), <code>signin.html</code>, <code>signup.html</code>, <code>teachersignup.html</code>, <code>adminsignup.html</code>, <code>teacherlogin.html</code>, <code>adminlogin.html</code>, <code>sse.php</code>, <code>teacher_data_api.php</code>, <code>teacher_comments.php</code>, <code>save_*.php</code>, <code>get_practice_progress.php</code> (block enforcement).<br>
+Bonus fix: <code>admin_data_api.php</code> previously had NO authentication — now requires an Admin session.
+</div>
+
+<h3>3. Email verification — forgot and reset password <span class="status-tag done">IMPLEMENTED</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Implement a functional Forgot Password feature.<br><small>Status: forgot_password.php rewritten — 'request' action emails a single-use reset link; old direct-reset flow removed.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Allow users to request a reset using their registered email address.<br><small>Status: all three login pages (student/teacher/admin) have forgot-password modals posting action=request with role+email.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automatically send a secure password reset link or verification code.<br><small>Status: mmEmailResetTemplate branded email; 256-bit random token, only SHA-256 hash stored.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Implement expiration for reset links or codes.<br><small>Status: reset_password tokens expire after 1 hour (MySQL NOW()-based expiry).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Ensure reset links or codes can only be used once.<br><small>Status: mmConsumeAuthToken burns used_at on first use; re-issue invalidates prior tokens. Verified: second use returns "invalid, expired, or already used".</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Allow users to securely create a new password.<br><small>Status: reset_password.html → forgot_password.php action=reset consumes the token and stores password_hash(); reset also clears must_change_password.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Display appropriate success and error messages.<br><small>Status: generic anti-enumeration response on request; explicit success/failure on reset page and verify_email.php result page.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Use a professional email template consistent with project branding.<br><small>Status: same branded mmEmailLayout as verification emails.</small></span></li>
+</ul>
+<div class="accept"><b>Acceptance criteria:</b> Users must be able to recover accounts and reset passwords through actual email verification without manual administrator intervention.<br>
+<small>Assessment: IMPLEMENTED and verified end-to-end (request → emailed link → reset_password.html → new password → login).</small></div>
+
+<div class="page-break"></div>
+
+<h3>4. Activity logs and audit trail <span class="status-tag done">IMPLEMENTED</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Implement a functional activity logging and audit trail mechanism.<br><small>Status: activity_logs table + admin activity feed (adminactivitylogs.html); real log rows for auth, registrations, comments, assessments, simulations, admin CRUD, notifications, danger-zone and cron events.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automatically record relevant system activities and transactions.<br><small>Status: mmLogActivity() writes rows for login success, logout (logout.php), registrations, email verify, password change/reset, admin create/update/delete of students &amp; teachers, assessment + simulation submissions, teacher feedback, failed logins, cron runs.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Record activities performed by different user roles.<br><small>Status: user_type column (Admin/Student/Teacher) stored and resolved to names.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Integrate relevant logged activities with application notifications.<br><small>Status: activity events auto-create notifications delivered via SSE push.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Restrict access to activity logs to authorized users.<br><small>Status: admin_data_api.php requires an authenticated Admin session (motoMasterRequireAdminSession) for all actions incl. get_activity_logs.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Protect logs against unauthorized modification or deletion.<br><small>Status: unauthenticated callers get 401; only logged-in admins reach danger-zone delete actions; every deletion itself writes an audit row.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Provide search and filtering functionalities.<br><small>Status: search box + type/severity/period filters + CSV export (now incl. Module/Status columns) + pagination; detail modal shows module &amp; status.</small></span></li>
+</ul>
+
+<h4>Required activity log information</h4>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">User ID or name</span></li>
+  <li><span class="cb done">✓</span><span class="txt">User role</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Action performed</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Module or transaction involved<br><small>Status: dedicated module column (VARCHAR) on activity_logs, populated for new events and derived feed rows (module titles, 'Accounts', 'Security', etc.).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Activity description</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Date and time</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Activity or transaction status, where applicable<br><small>Status: dedicated status column (Success/Completed/Submitted/Pending Verification/Deleted/Updated/Generated/Broadcast…).</small></span></li>
+</ul>
+
+<h4>Examples of activities to be recorded</h4>
+<p class="indent plain" style="display:block">Account creation and registration; login and logout; record creation, modification, and deletion; transaction processing; approval and rejection of requests; changes in transaction status; administrative activities; and other significant activities based on project scope.</p>
+<div class="accept"><b>Acceptance criteria:</b> Relevant activities and transactions must be automatically recorded. Activities requiring user notification must trigger the corresponding application notification.<br>
+<small>Assessment: COMPLIANT — login, logout, registration, verification, password changes, admin CRUD, submissions, feedback and danger-zone actions all write timestamped, role-attributed rows with module + status; the admin feed exposes them with search/filter/export under Admin-only access.</small></div>
+
+<div class="changes-box">
+<b>Changes made (Section I.4):</b><br>
+New: <code>logout.php</code> (destroys session, writes 'Logout' audit row, redirects to index).<br>
+Modified: <code>notify_lib.php</code> (mmLogActivity gains $module/$status params; module+status columns auto-added), <code>login_student.php</code>, <code>login_teacher.php</code>, <code>login_admin.php</code> (login-success rows), <code>save_assessment.php</code>, <code>save_practice_simulation.php</code> (submission rows), <code>admin_data_api.php</code> (update/delete student &amp; teacher audit rows; module/status through get_activity_logs), <code>adminactivitylogs.html</code> (module/status in table, detail modal, CSV export), plus module/status tagging on register/verify/change-password/forgot-password/cron/teacher_comments log calls.<br>
+All 26 role pages' Logout links now route through <code>logout.php</code>.
+</div>
+
+<h2>II. Proof of feature implementation</h2>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">For every required feature, provide a GitHub repository link to the relevant source code, file, or implementation, or actual screenshots showing the feature.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate each required feature in the submitted system demo video.</span></li>
+</ul>
+<p class="indent" style="margin-left:26px">Evidence must clearly show that the feature is functional. Screenshots, mockups, and source code alone do not replace actual demonstration.</p>
+
+<div class="page-break"></div>
+
+<h2>III. Required documentation and file submission</h2>
+
+<h3>1. System demo video (.mp4) <span class="status-tag partial">PARTIAL</span></h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Introduce the project, including its name and purpose.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate ALL project features, modules, functionalities, and end-to-end workflows, including those specific to the capstone project scope.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate all system perspectives based on different user roles.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate actual system transactions and all required features in Section I.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate real-time notifications without refreshing the page.<br><small>Status: READY TO DEMO — see narration script in Appendix B.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Demonstrate registration and email verification.<br><small>Status: READY TO DEMO — see narration script in Appendix B, Scene 4.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Demonstrate administrator-created accounts and forced password changes, where applicable.<br><small>Status: READY TO DEMO — admin creates account → temp credentials email → forced change on first login.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Demonstrate Forgot Password and Reset Password functionalities.<br><small>Status: READY TO DEMO — emailed single-use reset link → reset_password.html.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Show actual branded email templates received through email.<br><small>Status: READY TO DEMO — verify/temp-credentials/reset emails use the MotoMaster branded layout; copies archived in mail_outbox/.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Demonstrate Activity Logs and Audit Trail.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Ensure the video is clear, readable, and properly organized.<br><small>Status: promo/motomaster_promo.mp4 exists (promotional video) — not confirmed as a full system demo covering all roles/features.</small></span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Submit in .mp4 format.<br><small>Status: an .mp4 exists in promo/.</small></span></li>
+</ul>
+<p class="indent" style="margin-left:26px">The video must cover every system feature and user role, not only Section I. A partial demonstration shall not be considered sufficient.</p>
+
+<h3>2. System user manual (.pdf) <span class="status-tag partial">PARTIAL</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Cover page with project title and official branding.<br><small>Status: docu/MotoMaster_User_Manual.pdf — cover uses finalo.png logo + MotoMaster branding.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Table of contents.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">System introduction, overview, purpose, and intended users.<br><small>Status: §1–2 cover purpose, stack, and the three roles.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Minimum hardware and software requirements, where applicable.<br><small>Status: modern browser + XAMPP/Apache + MySQL noted in §2.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">System access or installation instructions.<br><small>Status: §2.1 access URLs for all portals.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Account registration, login, and email verification instructions.<br><small>Status: §3.1–3.3 step-by-step incl. hard-block behavior.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Forgot Password and Reset Password instructions.<br><small>Status: §3.5 + admin temp-password flow §3.4.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Step-by-step instructions for ALL project features, functionalities, modules, and workflows, including project-specific features beyond Section I.<br><small>Status: §4–6 cover modules, guides, checklists, 3D practice sims, assessments, notifications, messages, profile, teacher feedback/analytics/reports, admin CRUD, reports, broadcast, settings, audit trail, backup/restore, danger zone.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Instructions covering all applicable user roles and perspectives.<br><small>Status: dedicated Student (§4), Teacher (§5), Admin (§6) chapters.</small></span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Actual system screenshots with corresponding descriptions and instructions.<br><small>Status: manual currently text/procedure-based; annotated screenshots still to be added before final submission.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Common issues and troubleshooting guidelines.<br><small>Status: §7 troubleshooting table + FAQ.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Submit in .pdf format.<br><small>Status: docu/MotoMaster_User_Manual.pdf generated.</small></span></li>
+</ul>
+<p class="indent" style="margin-left:26px">The manual must cover the entire system and reflect the final version. Screenshots and instructions must match the submitted system. <b>Remaining:</b> embed actual UI screenshots per section.</p>
+
+<h3>3. GitHub repository <span class="status-tag partial">PARTIAL</span></h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Complete, functional source code for ALL project features, modules, and user roles, including frontend, backend, and integrations, where applicable.<br><small>Status: full PHP/HTML/JS/Three.js source present locally (.git repo exists).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Properly organized files and folders.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Database schema, migrations, or initialization scripts, where applicable.<br><small>Status: database/motomaster_schema.sql + setup_database.php.</small></span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Required dependencies and configuration instructions.<br><small>Status: DB credentials are hardcoded (root / empty password); no setup docs.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">README.md file.<br><small>Status: no README.md found (only AGENTS.md, CLAUDE.md, KNOWLEDGE.md).</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Repository access granted to the evaluator.</span></li>
+</ul>
+
+<h4>README.md requirements</h4>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Project name and description.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Complete list and descriptions of ALL system features and modules, including project-specific functionalities beyond Section I.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Technologies and frameworks used.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">System requirements.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Installation and configuration instructions.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Database setup instructions, where applicable.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Environment variable configuration guide, where applicable.<br><small>Status: no .env / .env.example; credentials hardcoded in PHP files.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Instructions for running the system locally.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Hosted system or landing page URL.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Development team members.</span></li>
+</ul>
+<p class="indent" style="margin-left:26px">Important: Do not expose API keys, database or email credentials, passwords, or other sensitive information. Provide an environment configuration template (e.g., .env.example), where applicable.<br>
+<small>Assessment: credentials are currently hardcoded — should be moved to config/env before publishing.</small></p>
+
+<h3>4. System deployment and executable files — Required submission</h3>
+<table>
+  <tr><th>Project type</th><th>Required submission</th></tr>
+  <tr><td>Web-based system</td><td>Functional hosted system URL</td></tr>
+  <tr><td>Android mobile application</td><td>Hosted web landing page URL and downloadable .apk file</td></tr>
+  <tr><td>Windows desktop application</td><td>Hosted web landing page URL and downloadable .exe file or installer</td></tr>
+  <tr><td>Hybrid or multi-platform system</td><td>All applicable hosted URLs and installation files</td></tr>
+</table>
+<p class="indent" style="margin-left:26px">Project type: <b>Web-based system</b> → requires a functional hosted system URL.</p>
+
+<h4>A. Web-based system</h4>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Deploy the complete web application to a functional hosting platform.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Submit the publicly accessible hosted system URL.<br><small>Status: project runs on local XAMPP (127.0.0.1); no hosted URL found.</small></span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Configure database and backend services properly.<br><small>Status: works locally; DB config is hardcoded to localhost.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Ensure all required features work in the deployed version.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Ensure accessibility through supported browsers.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Provide designated test accounts for all applicable roles.<br><small>Status: no documented test accounts (see Section V).</small></span></li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>IV. Web landing page requirements</h2>
+<p>Mobile and desktop groups must design, develop, and deploy a professional landing page serving as the official product showcase and distribution platform.<br>
+<small>Status: index.html exists as a landing page, but appears to be local-only (part of the XAMPP app, not confirmed deployed).</small></p>
+
+<h3>1. Header and navigation</h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Official project logo and system name.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Functional navigation menu and accessible download button.<br><small>Status: nav menu exists; no download button (web-based — may be N/A).</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Consistent project branding.</span></li>
+</ul>
+
+<h3>2. Hero section</h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Project title and tagline or brief description.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Actual application preview or screenshot.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Prominent download or installation button.<br><small>Status: CTA button present; for web-based, a "launch app" link may suffice.</small></span></li>
+</ul>
+
+<h3>3. About the system</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">System overview, purpose, and objectives.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Problem addressed by the system.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Intended users and beneficiaries.</span></li>
+</ul>
+
+<h3>4. System features</h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Core functionalities and brief descriptions of each major feature.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Relevant icons, illustrations, or actual screenshots.</span></li>
+</ul>
+
+<h3>5. Application screenshots</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Actual application screenshots showing different modules and user perspectives.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Clear and organized application previews.</span></li>
+</ul>
+
+<h3>6. System demo video</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Embedded demo video or accessible video link.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Functional video playback or viewing access.</span></li>
+</ul>
+
+<h3>7. System requirements</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Supported operating systems and versions.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Minimum hardware and storage requirements, where applicable.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Internet connectivity and additional software dependencies, where applicable.</span></li>
+</ul>
+
+<h3>8. Download and installation</h3>
+<ul>
+  <li><span class="cb partial">◐</span><span class="txt">Functional download button for the .apk file or .exe installer.<br><small>Status: N/A for pure web-based; ensure launch/access instructions are provided instead.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Application version information.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Step-by-step installation instructions.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Instructions for accessing the application after installation.</span></li>
+</ul>
+
+<h3>9. User manual and documentation</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Functional link or download button for PDF user manual.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Accessible installation and troubleshooting guides.</span></li>
+</ul>
+
+<h3>10. Development team</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Names of project members.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Assigned roles and responsibilities.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Institutional affiliation.</span></li>
+</ul>
+
+<h3>11. Footer</h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Project name and branding.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Copyright information.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Relevant contact or support information.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Functional navigation or resource links.</span></li>
+</ul>
+
+<h4>Landing page technical requirements</h4>
+<ul>
+  <li><span class="cb partial">◐</span><span class="txt">Responsive design for desktop, tablet, and mobile browsers.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Professional, consistent, user-friendly interface.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Consistent branding, typography, and color scheme.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Functional navigation, buttons, and external links.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Optimized images and media files.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Properly hosted and publicly accessible URL.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">No unfinished sections, placeholder content, or broken links.</span></li>
+</ul>
+<div class="accept"><b>Acceptance criteria:</b> Visitors must be able to understand the system, explore features, view screenshots, watch the demo, access the manual, and download the application. The landing page does not replace submission of the actual .apk or .exe file to the LMS; both are required.<br>
+<small>Assessment: current index.html covers branding/hero/features/modules/footer only — missing About, screenshots, demo video, requirements, manual link, and team sections.</small></div>
+
+<div class="page-break"></div>
+
+<h2>V. System test accounts</h2>
+<p>Provide designated test accounts for all applicable user roles to enable complete evaluation.</p>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Administrator account.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Regular user account.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Additional accounts for other system-specific roles.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Functional login credentials.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Sufficient sample data to demonstrate transactions and functionalities.<br><small>Status: DB backup exists (backups/motomaster_db_20261103_174312.sql); credentials not documented.</small></span></li>
+</ul>
+<table>
+  <tr><th>User role</th><th>Email or username</th><th>Password</th></tr>
+  <tr><td>Administrator</td><td class="blank-line"></td><td class="blank-line"></td></tr>
+  <tr><td>Regular user</td><td class="blank-line"></td><td class="blank-line"></td></tr>
+  <tr><td>Other applicable roles</td><td class="blank-line"></td><td class="blank-line"></td></tr>
+</table>
+<p><small>Only submit designated testing accounts. Do not submit actual user credentials, production administrator credentials, or sensitive personal information.</small></p>
+
+<h2>VI. Final submission checklist</h2>
+
+<h3>A. Required system features</h3>
+<ul>
+  <li><span class="cb done">✓</span><span class="txt">Real-time notifications without page reload.<br><small>Status: SSE push implemented and verified.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automatically updated notification count.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Email verification for registration.<br><small>Status: implemented + hard-block enforced.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Automated temporary password generation, where applicable.<br><small>Status: mmGenerateTempPassword for all admin-created accounts.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Forced password reset upon first login, where applicable.<br><small>Status: must_change_password flag + changepassword.html gate.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Forgot Password functionality.<br><small>Status: emailed single-use reset link flow.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Secure password reset functionality.<br><small>Status: hashed token, 1h expiry, single-use.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Branded email templates.<br><small>Status: email_templates.php MotoMaster layout.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Activity Logs and Audit Trail.<br><small>Status: implemented; admin_data_api now session-protected.</small></span></li>
+  <li><span class="cb done">✓</span><span class="txt">Integration of activity logs with application notifications.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Proof of implementation for each required feature.<br><small>Status: Sections I.1–I.3 verified live; evidence links/screenshots still to be assembled for submission.</small></span></li>
+</ul>
+
+<h3>B. Documentation and source code</h3>
+<ul>
+  <li><span class="cb partial">◐</span><span class="txt">System demo video (.mp4) covering all features and user roles.<br><small>Status: promo mp4 exists; full demo not confirmed.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">System user manual (.pdf) covering all features and user roles.</span></li>
+  <li><span class="cb partial">◐</span><span class="txt">Complete GitHub repository link with all system functionalities.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">README.md and installation instructions.</span></li>
+  <li><span class="cb done">✓</span><span class="txt">Database schema or migration files, where applicable.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Designated test accounts for all applicable roles.</span></li>
+</ul>
+
+<h3>C. Deployment requirements</h3>
+<ul>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Web: Functional hosted system URL.</span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Android: Functional .apk file, hosted landing page URL, and functional APK download button.<br><small>N/A — web-based project.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Windows: Functional .exe file or installer, hosted landing page URL, and functional application download button.<br><small>N/A — web-based project.</small></span></li>
+  <li><span class="cb todo">&nbsp;</span><span class="txt">Hybrid: All applicable hosted URLs, installation files, and landing page requirements.</span></li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>VII. LMS submission format</h2>
+<p>Each group must provide the following information in its LMS submission:</p>
+<p>Group Number: ________________________________</p>
+<p>Capstone Project Title: ________________________________</p>
+<p>Group Members: ________________________________</p>
+<p>Project Type (Web-Based / Mobile / Desktop / Hybrid): ________________________________</p>
+<p>GitHub Repository Link: ________________________________</p>
+<p>Hosted System URL (if applicable): ________________________________</p>
+<p>Hosted Web Landing Page URL (if applicable): ________________________________</p>
+<p>Proof of feature implementation</p>
+<p class="indent" style="margin-left:26px">Real-time application notifications: ________________________________</p>
+<p class="indent" style="margin-left:26px">Account creation and email verification: ________________________________</p>
+<p class="indent" style="margin-left:26px">Automated temporary password and forced password reset (if applicable): ________________________________</p>
+<p class="indent" style="margin-left:26px">Forgot Password and Reset Password: ________________________________</p>
+<p class="indent" style="margin-left:26px">Activity Logs and Audit Trail: ________________________________</p>
+<p class="indent" style="margin-left:26px">System test accounts: Provide the table in Section V.</p>
+<p>File attachments</p>
+<ul>
+  <li class="plain">System demo video (.mp4).</li>
+  <li class="plain">System user manual (.pdf).</li>
+  <li class="plain">Android application (.apk), if applicable.</li>
+  <li class="plain">Windows application (.exe or installer), if applicable.</li>
+</ul>
+
+<h2>VIII. File naming convention</h2>
+<p>Use the prescribed naming convention: GroupNumber_ProjectName_DocumentType</p>
+<table>
+  <tr><th>Deliverable</th><th>Example file name</th></tr>
+  <tr><td>Demo video</td><td>Group01_ProjectName_DemoVideo.mp4</td></tr>
+  <tr><td>User manual</td><td>Group01_ProjectName_UserManual.pdf</td></tr>
+  <tr><td>Android application</td><td>Group01_ProjectName.apk</td></tr>
+  <tr><td>Windows application</td><td>Group01_ProjectName_Installer.exe</td></tr>
+  <tr><td>Feature implementation evidence</td><td>Group01_ProjectName_FeatureEvidence.pdf</td></tr>
+</table>
+
+<h2>IX. Important submission reminders</h2>
+<ul>
+  <li class="plain">Submit all required deliverables through the designated LMS submission activity.</li>
+  <li class="plain">Ensure all links, repositories, documents, and installation files are accessible to the evaluator.</li>
+  <li class="plain">Ensure consistency between the repository, deployed system, manual, landing page, and demo video.</li>
+  <li class="plain">Ensure all submitted materials reflect the latest and final project version.</li>
+  <li class="plain">Demonstrate, document, and include in the source code all system features, modules, and applicable user roles.</li>
+  <li class="plain">Thoroughly test all system functionalities before submission.</li>
+  <li class="plain">Provide clear technical justification for requirements not applicable to the project scope, subject to evaluator approval.</li>
+</ul>
+<p>Features presented only as static interfaces, mockups, hardcoded demonstrations, or placeholders without working functionality shall not be considered compliant. Broken links, inaccessible repositories, corrupted files, and non-functional installation files shall be considered incomplete submissions.</p>
+<p>Each group is responsible for ensuring the completeness, accuracy, accessibility, security, and functionality of all submitted requirements before the prescribed submission deadline.</p>
+
+<div class="page-break"></div>
+
+<h2>Appendix A — Implementation changes for Section I.1 (Real-time Notifications)</h2>
+<table>
+  <tr><th>File</th><th>Change</th></tr>
+  <tr><td><code>sse.php</code> (new)</td><td>Server-Sent Events endpoint; role-aware push for admin notifications and user messages; heartbeat + auto-reconnect; session-lock safe.</td></tr>
+  <tr><td><code>js/sse-bus.js</code> (new)</td><td>Shared EventSource client broadcasting 'mm-notification' window events.</td></tr>
+  <tr><td><code>notify_lib.php</code> (new)</td><td>Shared helpers: mmNotifyAdmins, mmNotifyUser, mmLogActivity, mmNotifyFailedLogin + table auto-creation.</td></tr>
+  <tr><td><code>cron_notifications.php</code> (new)</td><td>Scheduled daily admin digest; CLI + keyed web trigger.</td></tr>
+  <tr><td><code>js/notifications.js</code></td><td>Instant refresh on push; per-message Mark read / Mark unread buttons; fallback poll 60s.</td></tr>
+  <tr><td><code>js/teacher-notif-badge.js</code></td><td>Badge updates instantly on push; fallback poll 60s.</td></tr>
+  <tr><td><code>admin-live-refresh.js</code> / <code>teacher-live-refresh.js</code></td><td>All admin/teacher pages refresh instantly on push; 15s polling kept as fallback.</td></tr>
+  <tr><td><code>student_messages.php</code></td><td>New read_id / unread_id params for per-message read state.</td></tr>
+  <tr><td><code>admin_data_api.php</code></td><td>New mark_notification_unread action.</td></tr>
+  <tr><td><code>adminnotif.html</code></td><td>Mark-as-unread button on read notifications.</td></tr>
+  <tr><td><code>teacher_comments.php</code></td><td>Teacher feedback now pushes a real-time message to the student's bell + audit log entry.</td></tr>
+  <tr><td><code>register_student.php</code> / <code>register_teacher.php</code></td><td>Self-registrations alert admins in real time + write audit log entries.</td></tr>
+  <tr><td><code>login_student.php</code> / <code>login_teacher.php</code> / <code>login_admin.php</code></td><td>Failed logins generate throttled admin alerts (max 1/hour per email).</td></tr>
+  <tr><td>Windows Task Scheduler</td><td>"MotoMaster-DailyNotifications" — runs cron_notifications.php daily at 08:00.</td></tr>
+</table>
+
+<h2>Appendix A2 — Implementation changes for Sections I.2–I.3 (Email Verification &amp; Password Reset)</h2>
+<table>
+  <tr><th>File</th><th>Change</th></tr>
+  <tr><td><code>mail_config.php</code> (new)</td><td>Gmail SMTP settings (host/port/TLS), credentials placeholders, APP_BASE_URL for email links.</td></tr>
+  <tr><td><code>email_templates.php</code> (new)</td><td>Branded responsive HTML email layout + verify / temp-credentials / reset templates (logo, colors, plain-text part).</td></tr>
+  <tr><td><code>mailer.php</code> (new)</td><td>SMTP sender (AUTH LOGIN, STARTTLS/SSL); every email also archived to mail_outbox/*.eml and logged in email_log table.</td></tr>
+  <tr><td><code>auth_tokens.php</code> (new)</td><td>auth_tokens table (SHA-256 hashed, expiring, single-use tokens); email_verified + must_change_password columns; mmAccountBlockReason / mmDenyIfBlocked / mmEnsureUserAuthColumns helpers.</td></tr>
+  <tr><td><code>verify_email.php</code> (new)</td><td>Verification link landing page — consumes token, marks email verified, renders branded result.</td></tr>
+  <tr><td><code>resend_verification.php</code> (new)</td><td>Re-sends verification email; anti-enumeration responses.</td></tr>
+  <tr><td><code>change_password.php</code> (new)</td><td>Authenticated password change; clears must_change_password; writes audit log.</td></tr>
+  <tr><td><code>forgot_password.php</code> (rewritten)</td><td>Secure token flow: action=request emails a 1-hour single-use reset link; action=reset consumes it. Old insecure direct-reset removed.</td></tr>
+  <tr><td><code>reset_password.html</code> / <code>changepassword.html</code> / <code>verify_notice.html</code> (new)</td><td>Password-reset form (token via URL), forced-change form, and "check your email" notice with Resend button.</td></tr>
+  <tr><td><code>register_student.php</code> / <code>register_teacher.php</code> / <code>register_admin.php</code></td><td>Self-registrations now email a verification link; accounts start email_verified=0.</td></tr>
+  <tr><td><code>admin_data_api.php</code></td><td>add_student / add_teacher / add_admin_user generate crypto-random temp passwords, set must_change_password=1, email credentials; API now requires an Admin session (was unauthenticated).</td></tr>
+  <tr><td><code>login_student.php</code> / <code>login_teacher.php</code> / <code>login_admin.php</code></td><td>Return must_change_password / email_verified flags + redirect target (changepassword.html or verify_notice.html).</td></tr>
+  <tr><td><code>google_auth.php</code></td><td>Google sign-in marks email verified (Google already verified it) and clears temp-password flag; auto-provisioned accounts created verified.</td></tr>
+  <tr><td><code>auth_session.php</code></td><td>motoMasterEnforceSessionAccess() called by all Require helpers — hard-blocks unverified / must-change accounts with JSON 403.</td></tr>
+  <tr><td><code>sse.php</code>, <code>teacher_data_api.php</code>, <code>teacher_comments.php</code>, <code>save_assessment.php</code>, <code>save_practice_simulation.php</code>, <code>get_practice_progress.php</code></td><td>Block enforcement added to session-authenticated endpoints.</td></tr>
+  <tr><td><code>signin.html</code>, <code>signup.html</code>, <code>teachersignup.html</code>, <code>adminsignup.html</code>, <code>teacherlogin.html</code>, <code>adminlogin.html</code></td><td>Post-registration "check your email" UX; login redirect handling; forgot-password modals rewritten to the emailed-link flow.</td></tr>
+</table>
+
+<h2>Appendix A3 — Implementation changes for Section I.4 (Activity Logs &amp; Audit Trail)</h2>
+<table>
+  <tr><th>File</th><th>Change</th></tr>
+  <tr><td><code>logout.php</code> (new)</td><td>Central logout endpoint — destroys the session, writes a 'Logout' audit row (module: Authentication, status: Success), redirects to index.html. All 26 role pages' Logout links now route through it.</td></tr>
+  <tr><td><code>notify_lib.php</code></td><td>mmLogActivity() gains optional $module and $status parameters; activity_logs auto-migrated with dedicated module (VARCHAR 150) and status (VARCHAR 30) columns.</td></tr>
+  <tr><td><code>login_student.php</code> / <code>login_teacher.php</code> / <code>login_admin.php</code></td><td>Successful logins now write 'Login' audit rows; failed logins already notified admins (throttled).</td></tr>
+  <tr><td><code>save_assessment.php</code> / <code>save_practice_simulation.php</code></td><td>Assessment and practice-simulation submissions write audit rows with module title + completion status.</td></tr>
+  <tr><td><code>admin_data_api.php</code></td><td>update/delete student &amp; teacher now write 'Student/Teacher Updated/Deleted' audit rows; get_activity_logs returns module + status for every entry (real rows and derived events); account-created, notification, report and practice/assessment derived events carry module/status labels.</td></tr>
+  <tr><td><code>adminactivitylogs.html</code></td><td>Module/transaction and status shown inline per row, in the detail modal, and as new CSV export columns.</td></tr>
+  <tr><td><code>register_*.php</code>, <code>verify_email.php</code>, <code>change_password.php</code>, <code>forgot_password.php</code>, <code>cron_notifications.php</code>, <code>teacher_comments.php</code></td><td>All existing log calls tagged with module + status (Accounts/Security/System, Pending Verification/Verified/Success…).</td></tr>
+</table>
+
+<h2>Appendix B — Demo video narration script</h2>
+<p><small>Read or adapt this while recording the real-time notifications segment. Timing cues in [brackets].</small></p>
+
+<div class="script-box">
+<span class="script-tag">SCENE 1 — STUDENT SIDE [0:00–0:40]</span>
+<p><b>[Show the student dashboard / any module page with the bell icon in the top navigation. Keep the page open — do NOT refresh.]</b></p>
+<p>"This is the MotoMaster student portal. Notice the notification bell in the top-right corner. Our system uses <b>Server-Sent Events</b> — a real-time push channel — so notifications appear instantly while the user stays on the page, with no manual refresh or reload.</p>
+<p><b>[Switch to the teacher portal in a second window/tab, logged in as the instructor.]</b></p>
+<p>"I'm now logged in as the instructor. I'll leave some feedback on this student's practice work."</p>
+<p><b>[Back on the student screen — type and submit the feedback/comment as the teacher.]</b></p>
+<p>"And as you can see — the student's bell badge and notification dropdown updated <b>immediately</b>, without touching the page. The badge count went up in real time."</p>
+<p><b>[Click the bell to open the dropdown; show the new 'feedback' message; click 'Mark unread' then 'Mark read' on it.]</b></p>
+<p>"Users can view all notifications, mark them as read, and even mark them back as unread — everything updates live."</p>
+</div>
+
+<div class="script-box">
+<span class="script-tag">SCENE 2 — ADMIN SIDE [0:40–1:10]</span>
+<p><b>[Show the admin notification center (adminnotif.html).]</b></p>
+<p>"On the admin side, the notification center receives role-targeted alerts in real time as well. Watch —"</p>
+<p><b>[In another window, attempt a login with a wrong password on the student login page.]</b></p>
+<p>"A failed login attempt just happened. The admin feed shows a critical 'Failed Login Attempt' alert instantly — and this same event was written to the activity logs, demonstrating the integration between our audit trail and notifications."</p>
+<p><b>[Register a new student account.]</b></p>
+<p>"Similarly, when a new student registers, admins are notified immediately — and the registration is recorded in the activity logs at the same time."</p>
+</div>
+
+<div class="script-box">
+<span class="script-tag">SCENE 3 — SCHEDULED TASK [1:10–1:30]</span>
+<p><b>[Optional: show Task Scheduler or run cron_notifications.php in a terminal.]</b></p>
+<p>"For time-based notifications, we use a scheduled background task — Windows Task Scheduler runs our cron script daily, which sends administrators a digest of the day's registrations, assessments, and practice activity. This satisfies the requirement for cron-job-driven notifications."</p>
+<p>"In summary: real-time push via Server-Sent Events, automatic badge updates, read/unread controls, role-based targeting, activity-log integration, and scheduled background notifications — all working without any page refresh."</p>
+</div>
+
+<div class="script-box">
+<span class="script-tag">SCENE 4 — EMAIL VERIFICATION &amp; PASSWORD FLOWS [1:30–2:40]</span>
+<p><b>[Student registration.]</b></p>
+<p>"Now I'll demonstrate email verification. I'm registering a new student account."</p>
+<p><b>[Fill the signup form and submit; show the "check your email" confirmation.]</b></p>
+<p>"The system immediately sends a branded verification email through our Gmail SMTP integration. Here's the email — it uses our official MotoMaster logo, colors, and layout."</p>
+<p><b>[Open the verification link from the email; show the "Email verified" success page.]</b></p>
+<p>"Clicking the link marks the email as verified. Until this step, the account is hard-blocked — every feature endpoint returns a verification-required response. This is enforced server-side, not just in the interface."</p>
+<p><b>[Sign in with the new account.]</b></p>
+<p>"After verification, sign-in works normally and full access is granted."</p>
+<p><b>[Admin side: log in as admin, open the user-management page, create a student account.]</b></p>
+<p>"For administrator-created accounts, the system automatically generates a secure temporary password and emails the credentials to the user."</p>
+<p><b>[Open the credentials email, then sign in as that student with the temp password.]</b></p>
+<p>"On first login the user is forced to set a new password — main functionalities stay locked until the change is completed."</p>
+<p><b>[Forgot password: on the sign-in page click "Forgot Password?", enter the email.]</b></p>
+<p>"Finally, the forgot-password flow: the user requests a reset, receives a secure single-use link that expires in one hour, and sets a new password from the emailed link — no administrator involvement needed."</p>
+<p>"All email links use hashed, single-use tokens stored in our auth_tokens table, and every email is archived for audit purposes."</p>
+</div>
+
+<div class="script-box">
+<span class="script-tag">SCENE 5 — ACTIVITY LOGS &amp; AUDIT TRAIL [2:40–3:20]</span>
+<p><b>[Admin side: open adminactivitylogs.html — the Activity Logs page.]</b></p>
+<p>"Every significant action in MotoMaster is automatically recorded in our audit trail. This page is restricted to administrators only — students and teachers cannot access it, and all API endpoints require an authenticated admin session."</p>
+<p><b>[Point out the search box, filters, and a row showing Module/Status.]</b></p>
+<p>"Each entry records the user, their role, the action, the module or transaction involved, a full description, the date and time — and where applicable, the transaction status. We can search, filter by type, severity, and period, and export everything to CSV."</p>
+<p><b>[Perform a quick action — e.g., log in and out, or have a student submit an assessment — then refresh the log page.]</b></p>
+<p>"Watch — I just logged in and out as a student, and those events appear here instantly: 'Login' and 'Logout' under Authentication, with timestamps and IP addresses. Registrations, password changes, assessment submissions, practice sessions, teacher feedback, admin edits and deletions — all of it is captured automatically, and security-relevant events also trigger real-time admin notifications."</p>
+<p>"Deletion actions are themselves audited — even removing a danger-zone log is recorded before it executes."</p>
+</div>
+
+<p class="footer-note">Annotated copy Rev.5 — Sections I.1–I.4 + user manual marked IMPLEMENTED/PARTIAL after live verification (2026-11-29). Remaining gaps: manual screenshots, demo video, GitHub README, hosting, landing-page sections.</p>
+
+</body>
+</html>

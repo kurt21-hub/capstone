@@ -169,6 +169,22 @@ if ($method === 'GET') {
         $upd->close();
     }
 
+    // Per-message read / unread toggles
+    $readId = isset($_GET['read_id']) ? (int) $_GET['read_id'] : 0;
+    $unreadId = isset($_GET['unread_id']) ? (int) $_GET['unread_id'] : 0;
+    if ($readId > 0 || $unreadId > 0) {
+        $targetId = $readId > 0 ? $readId : $unreadId;
+        $newState = $readId > 0 ? 1 : 0;
+        $upd = $mysqli->prepare(
+            "UPDATE messages SET is_read = ?, read_at = " . ($newState ? 'NOW()' : 'NULL') . "
+             WHERE message_id = ?
+               AND ((recipient_role = ? AND (recipient_id = ? OR recipient_id = 0)) OR recipient_role = 'All')"
+        );
+        $upd->bind_param('isisi', $newState, $targetId, $currentRole, $currentUserId);
+        $upd->execute();
+        $upd->close();
+    }
+
      $messages = [];
      $stmt = $mysqli->prepare(
           "SELECT message_id, sender_role, sender_id, sender_name, recipient_role, recipient_id, recipient_name, subject, message_text, category, is_read, read_at, created_at 

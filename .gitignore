@@ -1,1 +1,10 @@
 motomaster.zip
+
+# Local runtime artifacts
+cj_*.txt
+nul
+mail_outbox/*.eml
+
+# Large media assets kept out of the repo (host separately / LMS upload)
+promo/
+records/

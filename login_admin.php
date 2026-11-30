@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once __DIR__ . '/auth_session.php';
+require_once __DIR__ . '/notify_lib.php';
 
 motoMasterStartSession();
 
@@ -31,19 +32,21 @@ if (!$email || !$password) {
 }
 
 motoMasterEnsureProfilePhotoColumn($mysqli, 'admin');
+mmEnsureUserAuthColumns($mysqli, 'admin');
 
-$stmt = $mysqli->prepare('SELECT admin_id, first_name, last_name, email, password, profile_photo FROM admin WHERE email = ? LIMIT 1');
+$stmt = $mysqli->prepare('SELECT admin_id, first_name, last_name, email, password, profile_photo, email_verified, must_change_password FROM admin WHERE email = ? LIMIT 1');
 $stmt->bind_param('s', $email);
 $stmt->execute();
 $stmt->store_result();
 
 if ($stmt->num_rows === 0) {
+    mmNotifyFailedLogin($mysqli, 'Admin', $email);
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Account not registered']);
     exit;
 }
 
-$stmt->bind_result($adminId, $firstName, $lastName, $storedEmail, $hash, $profilePhoto);
+$stmt->bind_result($adminId, $firstName, $lastName, $storedEmail, $hash, $profilePhoto, $emailVerified, $mustChangePassword);
 $stmt->fetch();
 $stmt->close();
 
@@ -54,9 +57,17 @@ if (password_verify($password, $hash)) {
     $_SESSION['admin_email'] = $storedEmail;
     $_SESSION['admin_name'] = trim($firstName . ' ' . $lastName);
 
+    mmLogActivity($mysqli, (int) $adminId, 'Admin', 'Login', "Successful admin login.", 'Authentication', 'Success');
+
+    $mustChange = (int) $mustChangePassword === 1;
+    $notVerified = (int) $emailVerified === 0;
+
     echo json_encode([
         'success' => true,
         'message' => 'Authenticated',
+        'must_change_password' => $mustChange,
+        'email_verified' => !$notVerified,
+        'redirect' => $mustChange ? 'changepassword.html' : ($notVerified ? 'verify_notice.html' : ''),
         'admin' => [
             'admin_id' => (int) $adminId,
             'first_name' => $firstName,
@@ -67,6 +78,7 @@ if (password_verify($password, $hash)) {
         ]
     ]);
 } else {
+    mmNotifyFailedLogin($mysqli, 'Admin', $email);
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Invalid credentials']);
 }
