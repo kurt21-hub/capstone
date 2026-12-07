@@ -229,6 +229,9 @@ No credentials are committed. To create demo accounts:
 
 ---
 
+## Hosted System
+- motomaster.click
+
 ## Development Team
 
 | Name | Role |
